@@ -5,7 +5,7 @@ import {ProductItem} from '~/components/ProductItem';
 import FuelBillboardSticky from '~/components/FuelBillboardSticky'; // ⬅️ new import
 import ServicesFan from '~/components/ServicesFan'; // ⬅️ new import
 import FlavorsTiltPanels from '~/components/FlavorsTiltPanels';
-
+import RightAroundCorner from '~/components/RightAroundCorner';
 /**
  * @type {MetaFunction}
  */
@@ -72,7 +72,8 @@ export default function Homepage() {
       <FuelBillboardSticky />
       <ServicesFan />
       <FlavorsTiltPanels />
-      <RecommendedProducts products={data.recommendedProducts} />
+      <RightAroundCorner/>
+      
     </div>
   );
 }

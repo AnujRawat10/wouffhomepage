@@ -1,288 +1,215 @@
 "use client"
 
-/**
- * FlavorsHorizontalScroller.jsx (JSX only)
- *
- * Behavior:
- * - Vertical scroll reaches this section -> sticky "stage" locks under header.
- * - While sticky, the product track scrolls horizontally; left headline stays fixed.
- * - Words in the headline highlight one-by-one (cumulative); first word starts faded.
- * - After the last product, sticky releases and page returns to normal vertical scroll.
- *
- * Images:
- * - Put your images in: /public/images/flavors/
- *   Example files the data below expects (you can rename/update in the products array):
- *   - chocolate-can.png, chocolate-piece.png, wafer-bite.png
- *   - strawberry-can.png, strawberry.png
- *   - vanilla-can.png, vanilla-bean.png
- *   - banana-can.png, banana.png
- *   - mocha-can.png, coffee-bean.png
- *
- * Accessibility:
- * - All images include alt text. Decorative garnish can use empty alt if purely decorative.
- */
+import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react"
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
-
-function clamp(n, min, max) {
-  return Math.max(min, Math.min(n, max))
-}
-function lerp(a, b, t) {
-  return a + (b - a) * t
-}
+function clamp(n, min, max) { return Math.max(min, Math.min(n, max)) }
+function lerp(a, b, t) { return a + (b - a) * t }
 
 export default function FlavorsHorizontalScroller({
-  headerOffsetPx = 88, // keep below your site header
-  pageBg = "#F6E8DC", // light cream
-  words = "WE HAVE 6 FREAKING DELICIOUS FLAVORS",
-  // Adjust pacing: smaller = slower highlight
-  highlightStart = 0.08, // progress before first highlight (keeps first word faded at first)
-  highlightRange = 0.82, // portion of the sticky window used for word reveals
-  smoothing = 0.15, // rAF lerp smoothing for buttery transforms
-  pinnedVh = 72, // percentage of viewport height the sticky stage occupies
-  // 3-5 color system: brand brown, caramel accent, off-white, deep brown
+  headerOffsetPx = 88,
+  containerHeightPx = 1000,
+  pageBg = "#F6E8DC",
+  words = "WE HAVE DIFFERENT VARIANTS IN EACH CATEGORY",
+  highlightStart = 0.08,
+  highlightRange = 0.82,
+  smoothing = 0.15,
+  pinnedVh = 58,
   colors = {
-    headline: "#4C2A22", // deep brown text
-    faded: "rgba(76,42,34,0.28)", // faded deep brown
-    sticker: "#C8873D", // caramel accent (if you add sticker later)
-    pageBg: "#F6E8DC", // off-white paper
-    panelText: "#F7E7DB", // light heading on colored cards
+    headline: "#4C2A22",
+    faded: "rgba(76,42,34,0.28)",
+    sticker: "#C8873D",
+    pageBg: "#F6E8DC",
+    panelText: "#F7E7DB",
   },
-  // Product panels (add as many as you want)
   products = [
     {
-      title: "CHOCOLATE MILK",
+      title: "WOUSH",
       bgColor: "#CB8F63",
-      can: { src: "/images/flavors/chocolate-can.png", alt: "Chocolate milk can" },
+      can: {src: "/flavors/f1.png", alt: "Chocolate milk can"},
       garnish: [
-        {
-          src: "/images/flavors/chocolate-piece.png",
-          alt: "Chocolate piece",
-          className: "left-6 top-6 rotate-[-12deg]",
-        },
-        { src: "/images/flavors/wafer-bite.png", alt: "Wafer bite", className: "right-8 top-[30%] rotate-[10deg]" },
+        {src: "/images/chocolate-piece.png", alt: "Chocolate piece", className: "left-6 top-6 rotate-[-12deg]"},
+        {src: "/images/flavors/wafer-bite.png", alt: "Wafer bite", className: "right-8 top-[30%] rotate-[10deg]"},
       ],
       tilt: "-rotate-6",
     },
     {
-      title: "STRAWBERRY MILK",
+      title: "DRY BATH",
       bgColor: "#D24B57",
-      can: { src: "/images/flavors/strawberry-can.png", alt: "Strawberry milk can" },
+      can: {src: "/images/flavors/strawberry-can.png", alt: "Strawberry milk can"},
       garnish: [
-        { src: "/images/flavors/strawberry.png", alt: "Strawberry", className: "left-8 top-8 rotate-[8deg]" },
-        { src: "/images/flavors/strawberry.png", alt: "Strawberry", className: "right-10 top-[36%] rotate-[-12deg]" },
+        {src: "/images/flavors/strawberry.png", alt: "Strawberry", className: "left-8 top-8 rotate-[8deg]"},
+        {src: "/images/flavors/strawberry.png", alt: "Strawberry", className: "right-10 top-[36%] rotate-[-12deg]"},
       ],
       tilt: "rotate-6",
     },
     {
-      title: "VANILLA MILK",
+      title: "KYRO",
       bgColor: "#E2CFAE",
-      can: { src: "/images/flavors/vanilla-can.png", alt: "Vanilla milk can" },
-      garnish: [
-        { src: "/images/flavors/vanilla-bean.png", alt: "Vanilla bean", className: "left-8 bottom-10 rotate-[12deg]" },
-      ],
+      can: {src: "/images/flavors/vanilla-can.png", alt: "Vanilla milk can"},
+      garnish: [{src: "/images/flavors/vanilla-bean.png", alt: "Vanilla bean", className: "left-8 bottom-10 rotate-[12deg]"}],
       tilt: "-rotate-3",
     },
     {
-      title: "BANANA MILK",
+      title: "HOLY MOLY",
       bgColor: "#E9C457",
-      can: { src: "/images/flavors/banana-can.png", alt: "Banana milk can" },
-      garnish: [{ src: "/images/flavors/banana.png", alt: "Banana", className: "right-8 top-10 rotate-[6deg]" }],
+      can: {src: "/images/flavors/banana-can.png", alt: "Banana milk can"},
+      garnish: [{src: "/images/flavors/banana.png", alt: "Banana", className: "right-8 top-10 rotate-[6deg]"}],
       tilt: "rotate-3",
     },
     {
-      title: "MOCHA LATTE",
+      title: "ODOUR NEUTRALISER",
       bgColor: "#A9663F",
-      can: { src: "/images/flavors/mocha-can.png", alt: "Mocha latte can" },
-      garnish: [
-        { src: "/images/flavors/coffee-bean.png", alt: "Coffee bean", className: "left-6 top-[20%] rotate-[-8deg]" },
-      ],
+      can: {src: "/images/flavors/mocha-can.png", alt: "Mocha latte can"},
+      garnish: [{src: "/images/flavors/coffee-bean.png", alt: "Coffee bean", className: "left-6 top-[20%] rotate-[-8deg]"}],
       tilt: "-rotate-2",
     },
   ],
 }) {
   const wrapperRef = useRef(null)
-  const stickyRef = useRef(null)
-  const rightRef = useRef(null)
-  const trackRef = useRef(null)
+  const stickyRef  = useRef(null)
+  const rightRef   = useRef(null)
+  const trackRef   = useRef(null)
 
   const [metrics, setMetrics] = useState({
     stickyH: 0,
     rightW: 0,
     trackW: 0,
-    scrollLen: 0,
-    offsets: [], // centers-to-viewport offsets for each card
-    targets: [], // step targets including left-aligned start, then center of each card
-    initialOffset: 0, // left-aligned start (0)
+    horizDist: 0,
+    vertBudget: 0,
   })
 
-  const wordList = useMemo(() => {
-    return words.trim().split(/\s+/).filter(Boolean)
-  }, [words])
+  const wordList = useMemo(() => words.trim().split(/\s+/).filter(Boolean), [words])
 
-  // Measure sizes to compute the vertical scroll length needed for horizontal pan
+  // Measure: make stage tall enough so NO CARD IS CROPPED
   useLayoutEffect(() => {
     function measure() {
       const vh = typeof window !== "undefined" ? window.innerHeight : 0
-      const stickyH = Math.max(360, Math.round((vh * pinnedVh) / 100) - headerOffsetPx)
+      const desiredSticky = Math.max(300, Math.round((vh * pinnedVh) / 100) - headerOffsetPx)
+
       const rightW = rightRef.current ? rightRef.current.clientWidth : 0
+      const trackW = trackRef.current ? trackRef.current.scrollWidth : 0
 
-      // compute card center offsets -> amounts we must translate the track
-      let offsets = []
-      let trackW = 0
-
+      // tallest card currently rendered
+      let tallestCard = 0
       if (trackRef.current) {
         const cards = Array.from(trackRef.current.querySelectorAll(".js-card"))
-        trackW = trackRef.current.scrollWidth
-
-        offsets = cards.map((card) => {
-          const rect = card.getBoundingClientRect()
-          // left of card relative to track
-          const leftInTrack = card.offsetLeft
-          const centerInTrack = leftInTrack + card.clientWidth / 2
-          // how much to translateX so that card center == right column center
-          const needed = Math.max(0, centerInTrack - rightW / 2)
-          return needed
-        })
+        tallestCard = cards.reduce((m, el) => Math.max(m, el.getBoundingClientRect().height), 0)
       }
 
-      if (!offsets.length) offsets = [0]
+      const stickyFromCards = tallestCard + 24
+      const stickyH = Math.min(containerHeightPx, Math.max(desiredSticky, stickyFromCards))
+      const horizDist = Math.max(0, trackW - rightW)
+      const vertBudget = Math.max(1, containerHeightPx - stickyH)
 
-      const targets = [0, ...offsets]
-      // total distance from left start to last card centered
-      const totalDist = targets.length > 1 ? Math.max(0, targets[targets.length - 1] - targets[0]) : 0
+      setMetrics({ stickyH, rightW, trackW, horizDist, vertBudget })
 
-      setMetrics({
-        stickyH,
-        rightW,
-        trackW,
-        scrollLen: totalDist,
-        offsets,
-        targets,
-        initialOffset: 0, // left-aligned start
-      })
-
-      if (trackRef.current) {
-        trackRef.current.style.transform = `translateX(0px)`
-      }
+      if (trackRef.current) trackRef.current.style.transform = "translateX(0px)"
+      if (stickyRef.current) stickyRef.current.style.setProperty("--progress", "0")
     }
 
     measure()
     const ro = new ResizeObserver(() => measure())
     if (stickyRef.current) ro.observe(stickyRef.current)
-    if (trackRef.current) ro.observe(trackRef.current)
-    if (rightRef.current) ro.observe(rightRef.current)
-    window.addEventListener("orientationchange", measure)
+    if (rightRef.current)  ro.observe(rightRef.current)
+    if (trackRef.current)  ro.observe(trackRef.current)
     window.addEventListener("resize", measure)
+    window.addEventListener("orientationchange", measure)
     return () => {
       ro.disconnect()
-      window.removeEventListener("orientationchange", measure)
       window.removeEventListener("resize", measure)
+      window.removeEventListener("orientationchange", measure)
     }
-  }, [headerOffsetPx, pinnedVh])
+  }, [headerOffsetPx, pinnedVh, containerHeightPx])
 
-  // rAF loop to map vertical scroll to horizontal translate
+  // Keep stage fixed during pan; map vertical 0..vertBudget → horizontal 0..horizDist
   useEffect(() => {
-    let rafId = 0
-    let current = metrics.initialOffset || 0
+    let raf = 0
+    let current = 0
 
-    function loop() {
-      if (!wrapperRef.current || !trackRef.current) {
-        rafId = requestAnimationFrame(loop)
-        return
+    const loop = () => {
+      const wrap = wrapperRef.current, track = trackRef.current, sticky = stickyRef.current
+      if (!wrap || !track || !sticky) { raf = requestAnimationFrame(loop); return }
+
+      const sectionTopAbs = wrap.getBoundingClientRect().top + window.scrollY
+      const stickyStart   = sectionTopAbs - headerOffsetPx
+      const stickyEnd     = stickyStart + metrics.vertBudget
+
+      const y = window.scrollY
+      const pinned = y >= stickyStart && y <= stickyEnd
+
+      // lock in place while panning horizontally
+      if (pinned) {
+        if (sticky.style.position !== "fixed") {
+          sticky.style.position = "fixed"
+          sticky.style.top = `${headerOffsetPx}px`
+          sticky.style.left = "0"
+          sticky.style.right = "0"
+          // IMPORTANT: do NOT force 100vw to avoid horizontal scrollbar
+          sticky.style.width = "" // allow width to be computed from left/right
+        }
+      } else if (sticky.style.position !== "sticky") {
+        sticky.style.position = "sticky"
+        sticky.style.top = `${headerOffsetPx}px`
+        sticky.style.left = ""
+        sticky.style.right = ""
+        sticky.style.width = ""
       }
 
-      const rect = wrapperRef.current.getBoundingClientRect()
-      const start = rect.top + window.scrollY
-      const y = window.scrollY
-
-      // While sticky, progress 0..1 over the entire horizontal journey
-      const stickyStart = start
-      const p = metrics.scrollLen > 0 ? clamp((y - stickyStart) / metrics.scrollLen, 0, 1) : 0
-
-      const N = Math.max(1, (metrics.targets?.length || 1) - 1) // segments
-      const s = p * N
-      const i = Math.floor(s)
-      const t = clamp(s - i, 0, 1)
-
-      const startOff = metrics.targets?.[i] ?? 0
-      const endOff = metrics.targets?.[Math.min(i + 1, (metrics.targets?.length || 1) - 1)] ?? startOff
-
-      const target = lerp(startOff, endOff, t)
+      const p = clamp((y - stickyStart) / metrics.vertBudget, 0, 1)
+      const target = p * metrics.horizDist
       current = lerp(current, target, smoothing)
 
-      trackRef.current.style.transform = `translateX(-${current}px)`
-      stickyRef.current?.style.setProperty("--progress", String(p))
+      track.style.transform = `translateX(-${current}px) translateZ(0)`
+      sticky.style.setProperty("--progress", String(p))
 
-      rafId = requestAnimationFrame(loop)
+      raf = requestAnimationFrame(loop)
     }
 
-    rafId = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(rafId)
-  }, [metrics.scrollLen, metrics.targets, metrics.initialOffset, smoothing])
+    raf = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(raf)
+  }, [metrics.vertBudget, metrics.horizDist, smoothing, headerOffsetPx])
 
-  // Compute active word count from progress (cumulative; first word faded initially)
-  const activeCountStyle = {
-    // CSS var --progress is set in the rAF loop above
-    // We'll use it in inline style calculations in render for simplicity
-  }
-
-  // Total vertical height = sticky height + horizontal scroll length
-  const sectionStyle = {
-    backgroundColor: pageBg || colors.pageBg,
-    height: metrics.stickyH + metrics.scrollLen || undefined,
-    contain: "paint",
-  }
-
-  // Helper to map --progress to active count deterministically in render
   function getActiveCount() {
-    // read progress from style; fallback to 0
     const pStr = stickyRef.current?.style.getPropertyValue("--progress") || "0"
-    const p = clamp(Number.parseFloat(pStr) || 0, 0, 1)
+    const p = clamp(parseFloat(pStr) || 0, 0, 1)
     const eased = clamp((p - highlightStart) / Math.max(0.001, highlightRange), 0, 1)
-    const count = Math.floor(eased * wordList.length)
-    return clamp(count, 0, wordList.length)
+    return clamp(Math.floor(eased * wordList.length), 0, wordList.length)
   }
-
-  const leftColumn = "flex-1 min-w-[40%] flex items-start justify-start px-6 md:px-10 lg:px-16 pt-2 md:pt-4"
-
-  const rightColumn = "relative flex-1 min-w-0 overflow-hidden px-6 md:px-10 lg:px-12"
 
   return (
     <section
       ref={wrapperRef}
-      className="relative w-screen isolate overflow-x-hidden left-1/2 right-1/2 -ml-[50vw] -mr-[50vw]"
+      // NOTE: use w-full and clip any accidental overflow to prevent page break
+      className="relative w-full isolate overflow-x-clip"
       style={{
         backgroundColor: pageBg || colors.pageBg,
-        height: metrics.stickyH + metrics.scrollLen,
+        height: containerHeightPx,
         contain: "paint",
+        overscrollBehavior: "contain",
       }}
     >
-      {/* Sticky stage that locks under the header */}
+      {/* Sticky (fixed during pan) stage */}
       <div
         ref={stickyRef}
-        className="sticky left-0 right-0 flex w-full items-stretch gap-4 md:gap-8"
+        className="sticky left-0 right-0 w-full"
         style={{ top: headerOffsetPx, height: metrics.stickyH }}
       >
-        {/* Left: fixed headline with word-by-word cumulative highlight */}
-        <div className={leftColumn}>
+        {/* Headline overlay */}
+        <div className="pointer-events-none absolute left-4 md:left-10 lg:left-16 top-2 md:top-4 z-10 max-w-[min(60vw,720px)]">
           <h2
-            className="text-balance select-none leading-[0.95] font-extrabold"
-            style={{ color: colors.headline, fontSize: "clamp(32px,8vw,104px)" }}
+            className="text-balance leading-[0.95] font-extrabold"
+            style={{ color: colors.headline, fontSize: "clamp(28px,7.2vw,92px)" }}
             aria-label={words}
           >
             {wordList.map((w, i) => {
-              const activeCount = getActiveCount()
-              const isActive = i < activeCount
+              const active = i < getActiveCount()
               return (
                 <span
                   key={i}
-                  className={["transition-all duration-200 will-change-transform", isActive ? "opacity-100" : ""].join(
-                    " ",
-                  )}
+                  className="transition-all duration-200"
                   style={{
-                    opacity: isActive ? 1 : 0.3,
-                    color: isActive ? colors.headline : colors.faded,
+                    opacity: active ? 1 : 0.3,
+                    color: active ? colors.headline : colors.faded,
                     marginRight: "0.25ch",
                   }}
                 >
@@ -293,15 +220,15 @@ export default function FlavorsHorizontalScroller({
           </h2>
         </div>
 
-        {/* Right: horizontal product track that pans while sticky */}
-        <div ref={rightRef} className={rightColumn} aria-hidden="false">
+        {/* Horizontal rail */}
+        <div ref={rightRef} className="relative h-full overflow-hidden px-0">
           <div
             ref={trackRef}
-            className="flex h-full items-center gap-8 md:gap-12 will-change-transform"
-            style={{ width: "max-content" }}
+            className="flex h-full items-center gap-7 md:gap-10 will-change-transform"
+            style={{ width: "max-content", paddingLeft: 0 }}
           >
             {products.map((p, idx) => (
-              <ProductPanel key={idx} data={p} colors={colors} cardClass="js-card" />
+              <ProductPanel key={idx} data={p} colors={colors} />
             ))}
           </div>
         </div>
@@ -310,45 +237,40 @@ export default function FlavorsHorizontalScroller({
   )
 }
 
-function ProductPanel({ data, colors, cardClass = "" }) {
+function ProductPanel({data, colors}) {
   return (
     <div
       className={[
-        "relative h-[56vh] min-h-[340px] w-[62vw] sm:w-[52vw] md:w-[42vw] max-w-[640px]",
-        "rounded-[28px] shadow-xl overflow-visible md:overflow-hidden",
+        "js-card",
+        "relative h-[48vh] min-h-[300px] w-[60vw] sm:w-[50vw] md:w-[40vw] max-w-[560px]",
+        "rounded-[24px] shadow-xl overflow-visible md:overflow-hidden",
         "shrink-0",
         data.tilt || "",
-        cardClass, // class hook for measurement
       ].join(" ")}
       style={{ backgroundColor: data.bgColor || "#D08352" }}
     >
-      {/* Can image */}
       {data?.can?.src && (
         <img
-          src={data.can.src || "/placeholder.svg"}
+          src={data.can.src}
           alt={data.can.alt || ""}
-          className="pointer-events-none absolute -right-6 bottom-[-6%] top-[-6%] m-auto h-[112%] w-auto object-contain drop-shadow-xl"
+          className="pointer-events-none absolute -right-4 bottom-[-6%] top-[-6%] m-auto h-[110%] w-auto object-contain drop-shadow-xl"
           draggable={false}
         />
       )}
+      {Array.isArray(data.garnish) && data.garnish.map((g, i) => (
+        <img
+          key={i}
+          src={g.src}
+          alt={g.alt || ""}
+          className={`pointer-events-none absolute h-16 w-16 md:h-20 md:w-20 object-contain ${g.className || ""}`}
+          draggable={false}
+        />
+      ))}
 
-      {/* Garnish items */}
-      {Array.isArray(data.garnish) &&
-        data.garnish.map((g, i) => (
-          <img
-            key={i}
-            src={g.src || "/placeholder.svg"}
-            alt={g.alt || ""}
-            className={`pointer-events-none absolute h-20 w-20 md:h-24 md:w-24 object-contain ${g.className || ""}`}
-            draggable={false}
-          />
-        ))}
-
-      {/* Title label */}
       {data.title && (
-        <div className="absolute bottom-5 left-5 pointer-events-none select-none">
+        <div className="absolute bottom-4 left-4 pointer-events-none select-none">
           <span
-            className="block text-[clamp(20px,5vw,46px)] font-extrabold tracking-tight"
+            className="block text-[clamp(18px,4.4vw,40px)] font-extrabold tracking-tight"
             style={{ color: colors.panelText || "#F7E7DB" }}
           >
             {data.title}

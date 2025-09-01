@@ -9,14 +9,97 @@ export function Footer({footer: footerPromise, header, publicStoreDomain}) {
     <Suspense>
       <Await resolve={footerPromise}>
         {(footer) => (
-          <footer className="footer">
-            {footer?.menu && header.shop.primaryDomain?.url && (
-              <FooterMenu
-                menu={footer.menu}
-                primaryDomainUrl={header.shop.primaryDomain.url}
-                publicStoreDomain={publicStoreDomain}
-              />
-            )}
+          <footer className="footer bg-[#202020] text-[#EADDD0]">
+            <div className="mx-auto w-full max-w-[1400px] px-4 md:px-8 lg:px-12">
+              {/* Hashtag banner */}
+              <h2 className="pt-16 md:pt-24 text-[clamp(42px,8vw,152px)] leading-[0.9] font-extrabold tracking-tight uppercase">
+                #THEWOUFF
+              </h2>
+
+              {/* Social icons row (inline SVGs, no deps) */}
+              <div className="mt-10 md:mt-12 flex items-center gap-6 md:gap-10">
+                <SocialButton ariaLabel="YouTube" href="#">
+                  <YoutubeIcon className="h-7 w-7 md:h-8 md:w-8" />
+                </SocialButton>
+                <SocialButton ariaLabel="Instagram" href="#">
+                  <InstagramIcon className="h-7 w-7 md:h-8 md:w-8" />
+                </SocialButton>
+                <SocialButton ariaLabel="TikTok" href="#">
+                  <TiktokIcon className="h-7 w-7 md:h-8 md:w-8" />
+                </SocialButton>
+              </div>
+
+              {/* Links + Newsletter */}
+              <div className="mt-24 md:mt-28 grid grid-cols-1 gap-12 md:grid-cols-12">
+                {/* Left: your Shopify footer menu rendered in columns */}
+                <div className="md:col-span-6 lg:col-span-7 xl:col-span-6">
+                  {footer?.menu && header.shop.primaryDomain?.url && (
+                    <FooterMenu
+                      menu={footer.menu}
+                      primaryDomainUrl={header.shop.primaryDomain.url}
+                      publicStoreDomain={publicStoreDomain}
+                    />
+                  )}
+                  {!footer?.menu && (
+                    <FooterMenu
+                      menu={null}
+                      primaryDomainUrl={header?.shop?.primaryDomain?.url ?? ''}
+                      publicStoreDomain={publicStoreDomain}
+                    />
+                  )}
+                </div>
+
+                {/* Right: newsletter block */}
+                <div className="md:col-span-6 lg:col-span-5 xl:col-span-6">
+                  <p className="max-w-xl text-sm md:text-base text-[#D9CFC7]">
+                    Get Exclusive Early Access and Stay Informed About Product Updates, Events, and More!
+                  </p>
+
+                  <form
+                    className="mt-8"
+                    action="#"
+                    method="post"
+                    onSubmit={(e) => e.preventDefault()}
+                  >
+                    <div className="relative max-w-2xl">
+                      <input
+                        type="email"
+                        name="email"
+                        required
+                        placeholder="Enter your email"
+                        aria-label="Email address"
+                        className="
+                          peer w-full bg-transparent outline-none
+                          placeholder:text-[#B9ADA3]
+                          text-[#EADDD0]
+                          pb-3 md:pb-4
+                          border-b border-[#85766C]/60
+                          focus:border-[#EADDD0]
+                          transition
+                        "
+                      />
+                      <button
+                        type="submit"
+                        aria-label="Subscribe"
+                        title="Subscribe"
+                        className="
+                          absolute right-0 bottom-[6px] md:bottom-[10px]
+                          inline-flex items-center justify-center
+                          rounded-full p-1
+                          hover:scale-105 active:scale-95 transition
+                          text-[#EADDD0]
+                        "
+                      >
+                        <ArrowRightIcon className="h-6 w-6 md:h-7 md:w-7" />
+                      </button>
+                    </div>
+                    <div className="mt-2 h-px w-full bg-[#85766C]/40" />
+                  </form>
+                </div>
+              </div>
+
+              <div className="pb-14 md:pb-20" />
+            </div>
           </footer>
         )}
       </Await>
@@ -32,10 +115,21 @@ export function Footer({footer: footerPromise, header, publicStoreDomain}) {
  * }}
  */
 function FooterMenu({menu, primaryDomainUrl, publicStoreDomain}) {
+  // Use CSS columns to match the 3-column look without changing your data shape.
+  // Each link is styled consistently and respects your activeLinkStyle.
   return (
-    <nav className="footer-menu" role="navigation">
+    <nav
+      className="
+        footer-menu
+        columns-2 md:columns-3
+        gap-8 md:gap-12
+        [column-fill:_balance]
+      "
+      role="navigation"
+    >
       {(menu || FALLBACK_FOOTER_MENU).items.map((item) => {
         if (!item.url) return null;
+
         // if the url is internal, we strip the domain
         const url =
           item.url.includes('myshopify.com') ||
@@ -43,9 +137,21 @@ function FooterMenu({menu, primaryDomainUrl, publicStoreDomain}) {
           item.url.includes(primaryDomainUrl)
             ? new URL(item.url).pathname
             : item.url;
+
         const isExternal = !url.startsWith('/');
+
+        const baseClass =
+          'inline-block w-full py-2 text-sm md:text-base text-[#EADDD0] opacity-90 hover:opacity-100 transition';
+
         return isExternal ? (
-          <a href={url} key={item.id} rel="noopener noreferrer" target="_blank">
+          <a
+            href={url}
+            key={item.id}
+            rel="noopener noreferrer"
+            target="_blank"
+            className={baseClass}
+            style={activeLinkStyle({isActive: false, isPending: false})}
+          >
             {item.title}
           </a>
         ) : (
@@ -53,8 +159,9 @@ function FooterMenu({menu, primaryDomainUrl, publicStoreDomain}) {
             end
             key={item.id}
             prefetch="intent"
-            style={activeLinkStyle}
             to={url}
+            className={baseClass}
+            style={activeLinkStyle}
           >
             {item.title}
           </NavLink>
@@ -113,10 +220,84 @@ const FALLBACK_FOOTER_MENU = {
  * }}
  */
 function activeLinkStyle({isActive, isPending}) {
+  // Keep your logic, but bias colors to the beige palette used above.
   return {
     fontWeight: isActive ? 'bold' : undefined,
-    color: isPending ? 'grey' : 'white',
+    color: isPending ? '#B9ADA3' : '#EADDD0',
   };
+}
+
+/** Simple circular button shell for the inline SVG icons */
+function SocialButton({children, href = '#', ariaLabel}) {
+  return (
+    <a
+      href={href}
+      aria-label={ariaLabel}
+      target="_blank"
+      rel="noreferrer"
+      className="
+        group inline-flex items-center justify-center
+        rounded-full border border-[#EADDD0]/50
+        h-16 w-16 md:h-20 md:w-20
+        transition hover:border-[#EADDD0]
+        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EADDD0]/60
+      "
+    >
+      <span className="text-[#EADDD0] opacity-90 group-hover:opacity-100">
+        {children}
+      </span>
+    </a>
+  );
+}
+
+/** Inline SVGs (no dependency) */
+function YoutubeIcon({className}) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M23.5 6.2a4.6 4.6 0 0 0-3.2-3.2C18.5 2.5 12 2.5 12 2.5s-6.5 0-8.3.5A4.6 4.6 0 0 0 .5 6.2 47 47 0 0 0 0 12a47 47 0 0 0 .5 5.8 4.6 4.6 0 0 0 3.2 3.2c1.8.5 8.3.5 8.3.5s6.5 0 8.3-.5a4.6 4.6 0 0 0 3.2-3.2A47 47 0 0 0 24 12a47 47 0 0 0-.5-5.8Z"
+        stroke="currentColor"
+        strokeWidth="1.2"
+      />
+      <path d="M10 8.75v6.5l6-3.25-6-3.25Z" fill="currentColor" />
+    </svg>
+  );
+}
+function InstagramIcon({className}) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" strokeWidth="1.2" />
+      <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.2" />
+      <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" />
+    </svg>
+  );
+}
+function TiktokIcon({className}) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M14 3v7.2a4.8 4.8 0 1 1-4.8 4.8V9.8"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M14 5.5c1.4 2 3.4 3.2 5.6 3.5"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+function ArrowRightIcon({className}) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M4 12h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M13 6l6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
 /**
