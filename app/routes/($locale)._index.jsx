@@ -2,6 +2,9 @@ import {Await, useLoaderData, Link} from 'react-router';
 import {Suspense} from 'react';
 import {Image} from '@shopify/hydrogen';
 import {ProductItem} from '~/components/ProductItem';
+import FuelBillboardSticky from '~/components/FuelBillboardSticky'; // ⬅️ new import
+import ServicesFan from '~/components/ServicesFan'; // ⬅️ new import
+import FlavorsTiltPanels from '~/components/FlavorsTiltPanels';
 
 /**
  * @type {MetaFunction}
@@ -64,7 +67,11 @@ export default function Homepage() {
   const data = useLoaderData();
   return (
     <div className="home">
+      
       <FeaturedCollection collection={data.featuredCollection} />
+      <FuelBillboardSticky />
+      <ServicesFan />
+      <FlavorsTiltPanels />
       <RecommendedProducts products={data.recommendedProducts} />
     </div>
   );
