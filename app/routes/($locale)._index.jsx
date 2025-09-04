@@ -1,11 +1,16 @@
 import {Await, useLoaderData, Link} from 'react-router';
 import {Suspense} from 'react';
+import Header from '~/components/Header';
 import {Image} from '@shopify/hydrogen';
 import {ProductItem} from '~/components/ProductItem';
 import FuelBillboardSticky from '~/components/FuelBillboardSticky'; // ⬅️ new import
 import ServicesFan from '~/components/ServicesFan'; // ⬅️ new import
 import FlavorsTiltPanels from '~/components/FlavorsTiltPanels';
 import RightAroundCorner from '~/components/RightAroundCorner';
+import Hero from '~/components/Hero';
+import VideoScrollScrubber from "~/components/VideoScrollScrubber";
+import AnimatedHero from "~/components/AnimatedHero";
+
 /**
  * @type {MetaFunction}
  */
@@ -67,12 +72,27 @@ export default function Homepage() {
   const data = useLoaderData();
   return (
     <div className="home">
-      
-      <FeaturedCollection collection={data.featuredCollection} />
+      <Header/>
+      <Hero/>
+      {/* <FeaturedCollection collection={data.featuredCollection} /> */}
       <FuelBillboardSticky />
+       <FlavorsTiltPanels /> 
+      <AnimatedHero
+      videoSrc = "/video/design.mp4"
+  // leftTopSrc = "/flavors/f1.png"
+  // leftBottomSrc = "/flavors/f1.png"
+  // rightTopSrc = "/flavors/f1.png"
+  // rightBottomSrc = "/flavors/f1.png"
+  // cornerLeftSrc = "/flavors/f1.png"
+  // cornerRightSrc = "/flavors/f1.png"
+  TITLE_UP_PX={120}   // or 0 to disable the nudge
+  showMarkers={false}
+    />
+      {/* <VideoScrollScrubber src="/video/design.mp4" /> */}
       <ServicesFan />
-      <FlavorsTiltPanels />
+     
       <RightAroundCorner/>
+       
       
     </div>
   );

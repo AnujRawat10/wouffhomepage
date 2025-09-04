@@ -1,23 +1,46 @@
 import {Suspense} from 'react';
 import {Await, NavLink} from 'react-router';
 
-/**
- * @param {FooterProps}
- */
 export function Footer({footer: footerPromise, header, publicStoreDomain}) {
+  const videoSrc = "/video/loading1.mp4"; // file under /public/video/loading.mp4
+
   return (
     <Suspense>
       <Await resolve={footerPromise}>
         {(footer) => (
-          <footer className="footer bg-[#202020] text-[#EADDD0]">
-            <div className="mx-auto w-full max-w-[1400px] px-4 md:px-8 lg:px-12">
-              {/* Hashtag banner */}
-              <h2 className="pt-16 md:pt-24 text-[clamp(42px,8vw,152px)] leading-[0.9] font-extrabold tracking-tight uppercase">
-                #THEWOUFF
-              </h2>
+          <footer className="footer bg-[#000000] text-white">
+            <div className="mx-auto w-full  px-4 md:px-8 lg:px-12">
 
-              {/* Social icons row (inline SVGs, no deps) */}
-              <div className="mt-10 md:mt-12 flex items-center gap-6 md:gap-10">
+              {/* Hashtag + video row (top-aligned) */}
+              <div className="pt-8 md:pt-16 grid grid-cols-1 md:grid-cols-12 items-start gap-8 md:gap-10">
+                {/* Left: Hashtag */}
+                <h2
+                  className="
+                    md:col-span-7
+                    text-[clamp(42px,6.5vw,120px)]
+                    leading-[0.9] font-extrabold tracking-tight uppercase
+                    overflow-hidden md:pr-8 lg:pr-12
+                  "
+                >
+                  #THEWOUFF
+                </h2>
+
+                {/* Right: Video */}
+                <div className="md:col-span-5 md:justify-self-end md:self-start w-full md:w-[min(560px,38vw)]">
+                  <video
+                    src={videoSrc}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="w-full aspect-video bg-black object-cover rounded-xl"
+                  />
+                </div>
+              </div>
+
+              {/* Social icons row (moved up) */}
+              <div className="mt-1 md:mt-1 flex items-center gap-5 md:gap-10">
                 <SocialButton ariaLabel="YouTube" href="#">
                   <YoutubeIcon className="h-7 w-7 md:h-8 md:w-8" />
                 </SocialButton>
@@ -29,18 +52,17 @@ export function Footer({footer: footerPromise, header, publicStoreDomain}) {
                 </SocialButton>
               </div>
 
-              {/* Links + Newsletter */}
-              <div className="mt-24 md:mt-28 grid grid-cols-1 gap-12 md:grid-cols-12">
-                {/* Left: your Shopify footer menu rendered in columns */}
+              {/* Links + Newsletter (moved up, tighter gaps) */}
+              <div className="mt-4 md:mt-6 grid grid-cols-1 gap-6 md:gap-8 md:grid-cols-12">
+                {/* Left: menu */}
                 <div className="md:col-span-6 lg:col-span-7 xl:col-span-6">
-                  {footer?.menu && header.shop.primaryDomain?.url && (
+                  {footer?.menu && header.shop.primaryDomain?.url ? (
                     <FooterMenu
                       menu={footer.menu}
                       primaryDomainUrl={header.shop.primaryDomain.url}
                       publicStoreDomain={publicStoreDomain}
                     />
-                  )}
-                  {!footer?.menu && (
+                  ) : (
                     <FooterMenu
                       menu={null}
                       primaryDomainUrl={header?.shop?.primaryDomain?.url ?? ''}
@@ -49,14 +71,14 @@ export function Footer({footer: footerPromise, header, publicStoreDomain}) {
                   )}
                 </div>
 
-                {/* Right: newsletter block */}
+                {/* Right: newsletter */}
                 <div className="md:col-span-6 lg:col-span-5 xl:col-span-6">
-                  <p className="max-w-xl text-sm md:text-base text-[#D9CFC7]">
+                  <p className="max-w-xl text-sm md:text-base text-white/80">
                     Get Exclusive Early Access and Stay Informed About Product Updates, Events, and More!
                   </p>
 
                   <form
-                    className="mt-8"
+                    className="mt-4"
                     action="#"
                     method="post"
                     onSubmit={(e) => e.preventDefault()}
@@ -70,11 +92,11 @@ export function Footer({footer: footerPromise, header, publicStoreDomain}) {
                         aria-label="Email address"
                         className="
                           peer w-full bg-transparent outline-none
-                          placeholder:text-[#B9ADA3]
-                          text-[#EADDD0]
+                          placeholder:text-white/60
+                          text-white
                           pb-3 md:pb-4
-                          border-b border-[#85766C]/60
-                          focus:border-[#EADDD0]
+                          border-b border-white/30
+                          focus:border-[#27aae1]
                           transition
                         "
                       />
@@ -87,18 +109,18 @@ export function Footer({footer: footerPromise, header, publicStoreDomain}) {
                           inline-flex items-center justify-center
                           rounded-full p-1
                           hover:scale-105 active:scale-95 transition
-                          text-[#EADDD0]
+                          text-white hover:text-[#27aae1]
                         "
                       >
                         <ArrowRightIcon className="h-6 w-6 md:h-7 md:w-7" />
                       </button>
                     </div>
-                    <div className="mt-2 h-px w-full bg-[#85766C]/40" />
+                    <div className="mt-2 h-px w-full bg-white/20" />
                   </form>
                 </div>
               </div>
 
-              <div className="pb-14 md:pb-20" />
+              <div className="pb-8 md:pb-10" />
             </div>
           </footer>
         )}
@@ -115,8 +137,6 @@ export function Footer({footer: footerPromise, header, publicStoreDomain}) {
  * }}
  */
 function FooterMenu({menu, primaryDomainUrl, publicStoreDomain}) {
-  // Use CSS columns to match the 3-column look without changing your data shape.
-  // Each link is styled consistently and respects your activeLinkStyle.
   return (
     <nav
       className="
@@ -130,7 +150,6 @@ function FooterMenu({menu, primaryDomainUrl, publicStoreDomain}) {
       {(menu || FALLBACK_FOOTER_MENU).items.map((item) => {
         if (!item.url) return null;
 
-        // if the url is internal, we strip the domain
         const url =
           item.url.includes('myshopify.com') ||
           item.url.includes(publicStoreDomain) ||
@@ -141,7 +160,7 @@ function FooterMenu({menu, primaryDomainUrl, publicStoreDomain}) {
         const isExternal = !url.startsWith('/');
 
         const baseClass =
-          'inline-block w-full py-2 text-sm md:text-base text-[#EADDD0] opacity-90 hover:opacity-100 transition';
+          'inline-block w-full py-2 text-sm md:text-base text-white opacity-90 hover:opacity-100 transition';
 
         return isExternal ? (
           <a
@@ -220,14 +239,12 @@ const FALLBACK_FOOTER_MENU = {
  * }}
  */
 function activeLinkStyle({isActive, isPending}) {
-  // Keep your logic, but bias colors to the beige palette used above.
   return {
     fontWeight: isActive ? 'bold' : undefined,
-    color: isPending ? '#B9ADA3' : '#EADDD0',
+    color: isPending ? 'rgba(255,255,255,0.7)' : '#ffffff',
   };
 }
 
-/** Simple circular button shell for the inline SVG icons */
 function SocialButton({children, href = '#', ariaLabel}) {
   return (
     <a
@@ -237,13 +254,13 @@ function SocialButton({children, href = '#', ariaLabel}) {
       rel="noreferrer"
       className="
         group inline-flex items-center justify-center
-        rounded-full border border-[#EADDD0]/50
+        rounded-full border border-white/40
         h-16 w-16 md:h-20 md:w-20
-        transition hover:border-[#EADDD0]
-        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EADDD0]/60
+        transition hover:border-[#27aae1]
+        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#27aae1]/60
       "
     >
-      <span className="text-[#EADDD0] opacity-90 group-hover:opacity-100">
+      <span className="text-white opacity-90 group-hover:opacity-100">
         {children}
       </span>
     </a>

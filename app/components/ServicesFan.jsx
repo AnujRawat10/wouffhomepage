@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "react-router" // keep Hydrogen/Remix Link
 
-// Simple clsx helper without external deps
 function cx(...args) {
   return args.filter(Boolean).join(" ")
 }
@@ -36,28 +35,24 @@ function VideoCard({
 }) {
   const videoRef = useRef(null)
 
-  // Hover/focus play, leave/blur pause and reset
   const play = () => {
     const v = videoRef.current
     if (!v) return
-    try {
-      v.play()
-    } catch (_e) {}
+    try { v.play() } catch {}
   }
   const stop = () => {
     const v = videoRef.current
     if (!v) return
     v.pause()
-    try {
-      v.currentTime = 0
-    } catch (_e) {}
+    try { v.currentTime = 0 } catch {}
   }
 
   return (
     <div
       className={cx(
-        "group relative select-none w-[220px] h-[340px] md:w-[260px] md:h-[400px] lg:w-[300px] lg:h-[460px]",
-        "rounded-[28px] bg-white shadow-xl shadow-black/20 border border-black/5 overflow-hidden",
+        // ↑↑ increased heights (length) only; widths unchanged
+        "group relative select-none w-[220px] h-[460px] md:w-[260px] md:h-[540px] lg:w-[300px] lg:h-[620px]",
+        "rounded-[28px] bg-white shadow-xl shadow-black/20 border-2 border-black overflow-hidden",
         "transition-transform duration-300 ease-out will-change-transform",
         className,
       )}
@@ -69,23 +64,10 @@ function VideoCard({
       onTouchEnd={stop}
       aria-label={alt || title || "Video card"}
     >
-      {/* Header strip */}
-      <div
-        className="absolute inset-x-0 top-0 h-[88px] md:h-[100px] lg:h-[110px] rounded-t-[28px] flex items-end"
-        style={{ backgroundColor: headerBg }}
-      >
-        {title ? (
-          <h3 className="px-5 pb-4 text-[18px] md:text-[22px] lg:text-[26px] font-extrabold tracking-[-0.015em] text-white drop-shadow-sm leading-none">
-            {title}
-          </h3>
-        ) : null}
-      </div>
-
-      {/* Video area */}
-      <div className="absolute inset-x-0 bottom-0 top-[88px] md:top-[100px] lg:top-[110px]">
+      <div className="absolute inset-0">
         <video
           ref={videoRef}
-          className="h-full w-full object-cover rounded-b-[28px]"
+          className="h-full w-full object-cover rounded-[28px]"
           muted
           playsInline
           preload="metadata"
@@ -96,7 +78,6 @@ function VideoCard({
         </video>
       </div>
 
-      {/* Hover depth ring */}
       <div className="pointer-events-none absolute inset-0 rounded-[28px] ring-0 ring-black/0 group-hover:-translate-y-1 group-hover:shadow-2xl group-hover:ring-1 group-hover:ring-black/10 transition-all" />
     </div>
   )
@@ -109,10 +90,9 @@ export default function VideoFanSection({
     { title: "UNLEASHES", headerBg: "#B23A48", videoSrc: "/video/s3.mp4", poster: "" },
     { title: "THEIR", headerBg: "#0E2C4F", videoSrc: "/video/s4.mp4", poster: "" },
     { title: "PUPPY", headerBg: "#7B3F00", videoSrc: "/video/s5.mp4", poster: "" },
-    // { title: "PERSONALITY", headerBg: "#B77F6A", videoSrc: "/video/s6.mp4", poster: "" },
   ],
   exploreHref = "/stories",
-  bg = "#F6EDE3",
+  bg = "#000000",
   fan = [
     { left: "0%",  rotate: -10, y: 24, z: 10 },
     { left: "16%", rotate: -3,  y: 0,  z: 20 },
@@ -121,12 +101,11 @@ export default function VideoFanSection({
     { left: "73%", rotate: 9,   y: 20, z: 10 },
     { left: "88%", rotate: 2,   y: 10, z: 5  },
   ],
-  header = { text: "Pet Stories", accent: "#C98C3C" },
+  header = { text: "Pet Stories", accent: "#27aae1" },
 }) {
   const wrapRef = useRef(null)
   const inView = useInView(wrapRef, { rootMargin: "0px 0px -20% 0px", threshold: 0.15 })
 
-  // Stagger-in once
   const [visibleIdx, setVisibleIdx] = useState(-1)
   const hasAnimatedRef = useRef(false)
   useEffect(() => {
@@ -143,12 +122,9 @@ export default function VideoFanSection({
     return () => t && clearTimeout(t)
   }, [inView, items.length, fan.length])
 
-  // Respect reduced motion
   const prefersReduced = useMemo(
-    () =>
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,
     [],
   )
 
@@ -157,7 +133,7 @@ export default function VideoFanSection({
       <div ref={wrapRef} className="mx-auto max-w-[1400px] px-4 md:px-6 py-16 md:py-24">
         {/* Title row */}
         <div className="mb-8 md:mb-12">
-          <h2 className="text-[32px] md:text-[44px] lg:text-[56px] font-extrabold tracking-tight text-[#3B2A24] text-pretty">
+          <h2 className="text-[32px] md:text-[44px] lg:text-[56px] font-extrabold tracking-tight text-[white] text-pretty">
             {header.text}{" "}
             <span className="inline-block rounded-md px-2 py-1 text-white" style={{ backgroundColor: header.accent }}>
               Reactions
@@ -169,13 +145,11 @@ export default function VideoFanSection({
         </div>
 
         {/* Desktop fan layout */}
-        <div className="relative hidden md:block h-[520px] lg:h-[560px]">
+        <div className="relative hidden md:block h-[700px] lg:h-[760px]">
           {items.slice(0, fan.length).map((it, i) => {
             const pos = fan[i] || fan[fan.length - 1]
-
-            // combine rotation + slide via one transform string (avoids Tailwind transform override)
             const isVisible = prefersReduced || i <= visibleIdx
-            const translateY = isVisible ? 0 : 64 // px (roughly Tailwind translate-y-16)
+            const translateY = isVisible ? 0 : 64
             const opacity = isVisible ? 1 : 0
 
             return (
@@ -209,7 +183,7 @@ export default function VideoFanSection({
           <div className="absolute -bottom-6 left-1/2 -translate-x-1/2">
             <Link
               to={exploreHref}
-              className="inline-flex items-center gap-2 rounded-full bg-[#C98C3C] px-6 py-3 text-white font-semibold shadow-lg hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+              className="inline-flex items-center gap-2 rounded-full bg-[#27aae1] px-6 py-3 text-white font-semibold shadow-lg hover:bg-[#27aae1]/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
             >
               Explore All <span aria-hidden>↗</span>
             </Link>
@@ -241,7 +215,8 @@ export default function VideoFanSection({
                     videoSrc={it.videoSrc}
                     poster={it.poster}
                     alt={it.title ? `${it.title} video` : "User video"}
-                    className="w-[240px] h-[360px] rotate-0"
+                    // ↑ mobile card taller (length increased)
+                    className="w-[240px] h-[480px] rotate-0"
                     index={i}
                     visible={inView}
                   />

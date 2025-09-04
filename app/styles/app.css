@@ -7,6 +7,7 @@
   --color-dark: #000;
   --color-light: #fff;
 }
+body { overflow-x: hidden; }
 
 img {
   border-radius: 4px;
@@ -519,4 +520,372 @@ button.reset:hover:not(:has(> *)) {
 
 .account-logout {
   display: inline-block;
+}
+
+
+
+
+/* ======================== */
+
+
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=Antonio:wght@100..700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+
+  background: black;
+}
+
+@font-face {
+  font-family: 'CustomFont';
+  src: url('/font/font-custom.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+
+.menu-items {
+  font-family: 'CustomFont', sans-serif;
+  font-weight: 400;
+   letter-spacing: -4.5px;
+}
+
+
+:root {
+  --videoInitialTop: 12%;
+  --columnsLeftRightInitialTop: 15%;
+  --cornersInitialTop: 18%;
+}
+
+/* Wrapper defines the 300vh scroll distance the GSAP timeline uses */
+.animated-hero-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 100%;
+  height: 300vh;
+  min-height: 300px;
+  margin: 0 0 60px 0;
+  padding: 0;
+
+}
+.animated-hero-container { width: 100%; }
+
+/* Center video (starts clipped) */
+figure.animated-hero-video {
+  aspect-ratio: 16 / 9;
+  position: relative;
+  top: var(--videoInitialTop);
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+.animated-hero-video__player {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  width: 100%;
+  height: auto;
+  min-width: 100%;
+  min-height: 100%;
+  clip-path: inset(0 40% 0 40%);
+}
+
+/* Corners + columns sizing */
+.animated-hero-corner { aspect-ratio: 1 / 1; width: 100%; height: 100%; background-color: #27aae1 }
+.animated-hero-column__top { aspect-ratio: 4 / 3; }
+.animated-hero-column__bottom { aspect-ratio: 1 / 1; }
+
+/* Left side */
+.animated-hero-corner-left {
+  position: absolute;
+  top: var(--cornersInitialTop);
+  left: -25%;
+  width: 36%;
+  height: 200px;
+}
+.animated-hero-column-left {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  position: absolute;
+  top: var(--columnsLeftRightInitialTop);
+  left: 15%;
+  width: 20%;
+}
+
+/* Right side */
+.animated-hero-corner-right {
+  position: absolute;
+  top: var(--cornersInitialTop);
+  right: -10%;
+  width: 20%;
+  height: 200px;
+}
+.animated-hero-column-right {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  position: absolute;
+  top: var(--columnsLeftRightInitialTop);
+  right: 15%;
+  width: 20%;
+}
+
+/* Column blocks fallback colors (still show even if you haven't set images yet) */
+.animated-hero-column:nth-child(odd) {
+  height: 60%;
+  background-color: #27aae1;
+}
+.animated-hero-column:nth-child(even) {
+  height: 40%;
+  background-color: #27aae1;
+}
+.animated-hero-column > img {
+  object-fit: cover;
+  width: 100%;
+  height: auto;
+  min-width: 100%;
+  min-height: 100%;
+}
+
+/* Optional tiny helper so demo content has some spacing; safe to remove */
+.page-content { padding: 20px 40px; }
+/* === HERO HEADING VARIANT FIXES === */
+
+/* 1) Kill the 12% nudge so the hero content is truly centered */
+.animated-hero-wrapper {
+  --videoInitialTop: 0% !important;
+}
+figure.animated-hero-video {
+  top: 0 !important;             /* overrides top: var(--videoInitialTop) */
+  height: 100vh;                 /* ensure full viewport height */
+  width: 100vw;
+}
+
+/* 2) Make sure the heading/copy sit above the cards */
+.animated-hero-video > * {       /* your absolute overlay with the title/copy */
+  z-index: 5 !important;
+}
+.animated-hero-corner-left,
+.animated-hero-corner-right,
+.animated-hero-column-left,
+.animated-hero-column-right {
+  z-index: 2;                    /* beneath the text overlay */
+}
+
+/* 3) Safer text wrapping + centering */
+.animated-hero-title__text {
+  text-wrap: balance;            /* nicer multi-line breaks */
+  text-align: center;
+}
+
+/* 4) Paragraph spacing and centering (if you used a copy block) */
+.animated-hero-copy,
+.animated-hero-video .copy,
+.animated-hero-video [data-hero-copy] {
+  margin-top: 8vh;
+  max-width: 760px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* ===== FINAL CENTERING + LAYERING FOR HERO HEADING ===== */
+
+/* keep the hero content truly centered (don’t use the 12% nudge) */
+.animated-hero-wrapper { --videoInitialTop: 0% !important; }
+figure.animated-hero-video { top: 0 !important; height: 100vh; width: 100vw; }
+
+/* force the overlay block (first div inside the figure) to be a full-bleed, centered grid */
+figure.animated-hero-video > div {
+  position: absolute !important;
+  inset: 0 !important;
+  display: grid !important;
+  align-content: center !important;   /* vertical center (multi-line safe) */
+  justify-items: center !important;    /* horizontal center */
+  padding-inline: clamp(16px, 4vw, 48px);
+  pointer-events: none;
+  z-index: 5 !important;              /* above the cards */
+}
+
+/* heading + copy layout */
+figure.animated-hero-video h1,
+figure.animated-hero-video h2,
+figure.animated-hero-video h3 {
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+
+figure.animated-hero-video p,
+figure.animated-hero-video [data-hero-copy],
+.animated-hero-copy {
+  margin-top: 8vh;
+  max-width: 760px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* cards stay behind the text */
+.animated-hero-corner-left,
+.animated-hero-corner-right,
+.animated-hero-column-left,
+.animated-hero-column-right { z-index: 2; }
+
+
+/* ===== Full-screen on desktop (no other changes) ===== */
+html, body {
+  width: 100%;
+  min-height: 100vh;   /* ensures full viewport height */
+}
+
+#root, #__next, main {
+  min-height: 100vh;   /* common app roots; harmless if absent */
+}
+
+
+/* ===== About hero reveal animation (matches your sample) ===== */
+.reveal-hero {
+           /* hides the sliding lines during animation */
+  line-height: 0.9;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+/* Responsive, huge title size using clamp */
+.reveal-title {
+  font-weight: 800;
+  font-family: inherit;        /* keep your site font */
+  font-size: clamp(48px, 12vw, 132px);
+  text-align: center;
+}
+
+.reveal-line {
+  display: block;
+  transform: translateY(100%);
+  animation: about-reveal 1.5s cubic-bezier(0.77, 0, 0.175, 1) 0.5s both;
+}
+
+/* add a second-line delay with this helper */
+.reveal-line.delay-2 {
+  animation-delay: 0.8s;
+}
+
+@keyframes about-reveal {
+  0%   { transform: translateY(100%); }
+  100% { transform: translateY(0); }
+}
+
+/* ===== Slide-up reveal (used for hero, big statements, and ethos) ===== */
+@keyframes about-reveal {
+  0%   { transform: translateY(100%); }
+  100% { transform: translateY(0); }
+}
+
+.reveal-hero,
+.reveal,
+.reveal-title,
+.reveal-heading,
+.reveal-subheading { margin: 0; line-height: 0.9; text-transform: uppercase; }
+
+.reveal-title      { font-weight: 800; font-size: clamp(56px, 12vw, 132px); text-align: center; }
+.reveal-heading    { font-weight: 800; font-size: clamp(32px, 6.2vw, 88px);  text-align: center; }
+.reveal-subheading { font-weight: 800; font-size: clamp(28px, 5vw, 72px);    text-align: center; }
+
+.reveal-line {
+  display: block;
+  transform: translateY(100%);
+  animation: about-reveal 1.5s cubic-bezier(0.77, 0, 0.175, 1) 0.5s both;
+}
+
+/* simple stagger helpers */
+.reveal-line.delay-2 { animation-delay: 0.8s; }
+.reveal-line.delay-3 { animation-delay: 1.1s; }
+
+/* ===== Slide-up reveal (gated by .is-inview) ===== */
+@keyframes about-reveal {
+  0%   { transform: translateY(100%); }
+  100% { transform: translateY(0); }
+}
+
+/* Base wrappers */
+.reveal-hero,
+.reveal,
+.reveal-title,
+.reveal-heading,
+.reveal-subheading {
+  overflow: hidden;
+  margin: 0;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+/* Responsive sizes */
+.reveal-title      { font-weight: 800; font-size: clamp(56px, 12vw, 132px); text-align: center; }
+.reveal-heading    { font-weight: 800; font-size: clamp(32px, 6.2vw, 88px);  text-align: center; }
+.reveal-subheading { font-weight: 800; font-size: clamp(28px, 5vw, 72px);    text-align: center; }
+
+/* Lines are hidden by default */
+.reveal-line { display: block; transform: translateY(100%); }
+
+/* Animate ONLY when the parent has .is-inview (set by IntersectionObserver) */
+.is-inview .reveal-line {
+  animation: about-reveal 1.5s cubic-bezier(0.77, 0, 0.175, 1) 0.4s both;
+}
+
+/* Simple staggers */
+.is-inview .reveal-line.delay-2 { animation-delay: 0.75s; }
+.is-inview .reveal-line.delay-3 { animation-delay: 1.05s; }
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-line { transform: none !important; animation: none !important; }
+}
+
+
+/* Slide-up reveal gated by .is-inview */
+@keyframes about-reveal {
+  0%   { transform: translateY(100%); }
+  100% { transform: translateY(0); }
+}
+
+.reveal-hero,
+.reveal,
+.reveal-title {  margin: 0; line-height: 0.9; text-transform: uppercase; }
+.reveal-title { font-weight: 800; font-size: clamp(56px, 12vw, 120px); text-align: center; }
+.reveal-line { display: block; transform: translateY(100%); }
+.is-inview .reveal-line { animation: about-reveal 1.5s cubic-bezier(0.77,0,0.175,1) 0.4s both; }
+.is-inview .reveal-line.delay-2 { animation-delay: 0.75s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-line { transform: none !important; animation: none !important; }
+}
+
+/* Slide-up reveal gated by .is-inview (same system as About page) */
+@keyframes about-reveal {
+  0%   { transform: translateY(100%); }
+  100% { transform: translateY(0); }
+}
+.reveal-hero, .reveal, .reveal-title {  margin: 0; line-height: .9; text-transform: uppercase; }
+.reveal-title { font-weight: 800; font-size: clamp(56px, 12vw, 120px); text-align: center; }
+.reveal-line  { display: block; transform: translateY(100%); }
+.is-inview .reveal-line { animation: about-reveal 1.5s cubic-bezier(0.77,0,0.175,1) .4s both; }
+.is-inview .reveal-line.delay-2 { animation-delay: .75s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-line { transform: none !important; animation: none !important; }
 }
