@@ -11,26 +11,32 @@ export async function action({request}) {
 }
 
 /* ------------------------- FAQ data & helpers ------------------------- */
+/** Your color scheme */
 const FAQ_COLORS = {
-  bg: "#F6E7DA",         // page background (beige)
-  card: "#EBD0BE",       // tile background
-  text: "#4B2E23",       // deep brown text
-  accent: "#E2A357",     // skew banner color
-  pillRing: "#5B3A2A",   // outline for inactive pill
+  bg: "#000000",                 // section background
+  card: "rgba(255,255,255,0.06)",// tile background
+  cardHover: "rgba(255,255,255,0.09)",
+  text: "#ffffff",               // base text
+  accent: "#27aae1",             // brand accent
+  line: "rgba(255,255,255,0.18)" // subtle borders
 };
 
 const ORDERS_FAQ = [
-  { q: "Where do you deliver?", a: "We currently ship across most of the continental US. Availability can vary by product and promo." },
-  { q: "Does SPYLT need to ship cold?", a: "Nope! Our products ship shelf-stable. Pop ’em in the fridge to chill before drinking." },
-  { q: "Can I order SPYLT in Canada?", a: "We’re working on it! Follow our socials or join the newsletter for updates." },
-  { q: "I need SPYLT and I'm not in the US", a: "International options are coming. Tell us where you are and we’ll try to get there next." },
+  { q: "Where do you deliver?", a: "We ship to most of the continental US. Availability can vary by product or promotion." },
+  { q: "Does SPYLT need to ship cold?", a: "Nope—products ship shelf-stable. Chill before drinking and refrigerate after opening." },
+  { q: "How long will my order take to ship?", a: "Processing typically takes 1–3 business days. Transit times depend on your location and selected speed." },
+  { q: "Can I change or cancel my order?", a: "If it hasn’t shipped, contact us ASAP with your order number and we’ll do our best." },
+  { q: "Can I order SPYLT in Canada?", a: "We’re working on it. Follow our socials or join the newsletter for launch updates." },
+  { q: "I need SPYLT and I'm not in the US", a: "International options are on our roadmap. Tell us where you are—we use that feedback to prioritize." },
 ];
 
 const PRODUCT_FAQ = [
-  { q: "What allergens are present?", a: "Always check the label on the product page. We clearly list allergens and cross-contact info where relevant." },
-  { q: "How much caffeine is in a can?", a: "60mg per 11oz can (about the same as a small coffee)." },
-  { q: "Is it lactose free?", a: "Yep—ZERO lactose. See nutrition panel for full details." },
-  { q: "How do I store it?", a: "Keep at room temp. Best served chilled. Refrigerate after opening." },
+  { q: "What allergens are present?", a: "Always check the label on each product page. We clearly list allergens and cross-contact info if applicable." },
+  { q: "How much caffeine is in a can?", a: "60mg per 11oz can—about the same as a small coffee." },
+  { q: "Is SPYLT gluten-free?", a: "Yes, SPYLT does not contain gluten ingredients. Always review the label for the most current information." },
+  { q: "What’s the shelf life?", a: "Unopened cans are shelf-stable. Check the best-by date on the bottom for exact timing." },
+  { q: "Is it lactose free?", a: "Yep—ZERO lactose. See the nutrition panel for full details." },
+  { q: "How should I store it?", a: "Room temp is fine. Best served chilled. Refrigerate after opening and consume promptly." },
 ];
 
 /* A single FAQ item with expand/collapse */
@@ -38,21 +44,17 @@ function FAQItem({q, a}) {
   const [open, setOpen] = useState(false);
   return (
     <div
-      className="rounded-[40px] px-6 md:px-8 py-6 transition-colors cursor-pointer"
-      style={{background: FAQ_COLORS.card, color: FAQ_COLORS.text}}
+      className="rounded-[36px] px-6 md:px-8 py-6 transition-colors cursor-pointer ring-1"
+      style={{background: FAQ_COLORS.card, color: FAQ_COLORS.text, ringColor: FAQ_COLORS.line}}
       onClick={() => setOpen((v) => !v)}
       role="button"
       aria-expanded={open}
     >
       <div className="flex items-center justify-between gap-4">
-        <p className="text-lg md:text-2xl font-medium">{q}</p>
+        <p className="text-lg md:text-2xl font-semibold">{q}</p>
         <span
-          className="shrink-0 inline-flex items-center justify-center rounded-full w-8 h-8 md:w-9 md:h-9 text-base md:text-lg"
-          style={{
-            border: `1.5px solid ${FAQ_COLORS.text}`,
-            color: FAQ_COLORS.text,
-            background: "transparent",
-          }}
+          className="shrink-0 inline-flex items-center justify-center rounded-full w-8 h-8 md:w-9 md:h-9 text-base md:text-lg ring-1"
+          style={{ ringColor: FAQ_COLORS.line }}
           aria-hidden
         >
           {open ? "–" : "+"}
@@ -84,7 +86,7 @@ export default function ContactPage() {
           aria-hidden
           className="absolute inset-0"
           style={{
-            backgroundImage: "url(/images/contact-bg.jpg)",  // put your img in /public/images/
+            backgroundImage: "url(/images/contacthero.jpg)",  // put your img in /public/images/
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
@@ -93,12 +95,12 @@ export default function ContactPage() {
         <div className="absolute inset-0 bg-black/40" />
 
         {/* Content frame */}
-        <div className="relative mx-auto max-w-[1280px] px-4 md:px-8 py-14 md:py-20">
+        <div className="relative mx-auto  px-4 md:px-8 py-14 md:py-20">
           {/* 12-col layout so the card can sit on the right like the reference */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
             {/* LEFT: big headline + copy */}
             <div className="lg:col-span-5">
-              <h1 className="text-5xl md:text-7xl font-extrabold leading-[0.95] tracking-tight mt-24">
+              <h1 className="text-12xl md:text-7xl font-extrabold leading-[0.95] tracking-tight mt-24">
                 GET IN <br className="hidden md:block" /> TOUCH
               </h1>
 
@@ -219,22 +221,22 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* ------------------------------ FAQ block ------------------------------ */}
+      {/* ------------------------------ FAQ block (full viewport) ------------------------------ */}
       <section
-        className="py-16 md:py-24"
+        className="py-16 md:py-20 min-h-[100svh] flex items-center"
         style={{background: FAQ_COLORS.bg, color: FAQ_COLORS.text}}
       >
-        <div className="mx-auto w-full max-w-[1200px] px-4 md:px-6">
-          {/* Heading with skewed banner */}
+        <div className="mx-auto w-full  px-4 md:px-6">
+          {/* Heading with accent banner */}
           <div className="text-center">
             <h2 className="text-[44px] md:text-[74px] leading-[0.9] font-extrabold tracking-tight uppercase">
               Frequently Asked
             </h2>
             <div
-              className="relative inline-block mt-3 rotate-[-4deg] px-3 md:px-4 py-2"
+              className="relative inline-block mt-3 rotate-[-4deg] px-4 md:px-5 py-2 rounded-md"
               style={{background: FAQ_COLORS.accent}}
             >
-              <span className="text-[42px] md:text-[68px] font-extrabold uppercase tracking-tight text-[#3a2418]">
+              <span className="text-[42px] md:text-[68px] font-extrabold uppercase tracking-tight text-black">
                 Questions
               </span>
             </div>
@@ -247,13 +249,13 @@ export default function ContactPage() {
               className={[
                 "rounded-full px-6 md:px-8 py-3 md:py-3.5 text-base md:text-lg font-semibold transition-all",
                 tab === "orders"
-                  ? "bg-[rgba(91,58,42,0.14)]"
-                  : "bg-transparent",
+                  ? "shadow-[0_8px_30px_rgba(39,170,225,.25)]"
+                  : "",
               ].join(" ")}
               style={{
                 color: FAQ_COLORS.text,
-                border: `2px solid ${FAQ_COLORS.text}`,
-                boxShadow: tab === "orders" ? "0 8px 30px rgba(0,0,0,.08)" : "none",
+                border: `2px solid ${FAQ_COLORS.accent}`,
+                background: tab === "orders" ? "rgba(39,170,225,.16)" : "transparent",
               }}
             >
               Orders
@@ -263,13 +265,13 @@ export default function ContactPage() {
               className={[
                 "rounded-full px-6 md:px-8 py-3 md:py-3.5 text-base md:text-lg font-semibold transition-all",
                 tab === "product"
-                  ? "bg-[rgba(91,58,42,0.14)]"
-                  : "bg-transparent",
+                  ? "shadow-[0_8px_30px_rgba(39,170,225,.25)]"
+                  : "",
               ].join(" ")}
               style={{
                 color: FAQ_COLORS.text,
-                border: `2px solid ${FAQ_COLORS.text}`,
-                boxShadow: tab === "product" ? "0 8px 30px rgba(0,0,0,.08)" : "none",
+                border: `2px solid ${FAQ_COLORS.accent}`,
+                background: tab === "product" ? "rgba(39,170,225,.16)" : "transparent",
               }}
             >
               Product Questions

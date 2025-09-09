@@ -7,31 +7,74 @@ export const meta = () => [{ title: "Community" }];
 
 const ACCENT = "#27aae1";
 
-/* ---- reveal when the title hits the viewport center band ---- */
-function useCenterReveal(ref, { once = true, rootMargin = "-40% 0px -40% 0px", threshold = 0.01 } = {}) {
+/* Reveal the title only when it hits the middle band of the viewport */
+function useCenterReveal(
+  ref,
+  { once = true, rootMargin = "-40% 0px -40% 0px", threshold = 0.01 } = {},
+) {
   const [inView, setInView] = useState(false);
   const prefersReduced = useMemo(
-    () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,
     [],
   );
+
   useEffect(() => {
-    if (prefersReduced) { setInView(true); return; }
-    const el = ref.current; if (!el) return;
+    if (prefersReduced) {
+      setInView(true);
+      return;
+    }
+    const el = ref.current;
+    if (!el) return;
+
     const obs = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setInView(true); if (once) obs.disconnect(); } },
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          if (once) obs.disconnect();
+        }
+      },
       { root: null, rootMargin, threshold },
     );
+
     obs.observe(el);
     return () => obs.disconnect();
   }, [ref, once, rootMargin, threshold, prefersReduced]);
+
   return inView;
 }
 
-/* ---- single video tile: hover/touch play, leave pause+reset ---- */
-function VideoTile({ src, poster = "", alt = "Community video", heightClass = "" }) {
+/* Single video tile: hover/touch play, leave pause+reset — no posters */
+function VideoTile({ src, alt = "Community video", heightClass = "" }) {
   const vref = useRef(null);
-  const play = () => { const v = vref.current; if (!v) return; try { v.play(); } catch {} };
-  const stop = () => { const v = vref.current; if (!v) return; v.pause(); try { v.currentTime = 0; } catch {} };
+
+  const play = () => {
+    const v = vref.current;
+    if (!v) return;
+    try {
+      v.play();
+    } catch {}
+  };
+
+  const stop = () => {
+    const v = vref.current;
+    if (!v) return;
+    v.pause();
+    try {
+      v.currentTime = 0;
+    } catch {}
+  };
+
+  const onKeyDown = (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      const v = vref.current;
+      if (!v) return;
+      if (v.paused) play();
+      else stop();
+    }
+  };
 
   return (
     <figure
@@ -46,19 +89,26 @@ function VideoTile({ src, poster = "", alt = "Community video", heightClass = ""
       onBlur={stop}
       onTouchStart={play}
       onTouchEnd={stop}
+      tabIndex={0}
+      onKeyDown={onKeyDown}
+      aria-label={alt}
+      role="button"
     >
-      <video
-        ref={vref}
-        className="h-full w-full object-cover"
-        muted
-        preload="metadata"
-        playsInline
-        poster={poster || "/video-placeholder.png"}
-        aria-label={alt}
-      >
-        <source src={src} type="video/mp4" />
-        {alt}
-      </video>
+      {/* Neutral backdrop so there’s no flash of black before first frame */}
+      <div className="h-full w-full bg-black/10">
+        <video
+          ref={vref}
+          className="h-full w-full object-cover opacity-0 transition-opacity duration-300"
+          muted
+          preload="auto"   // fetch first frame ASAP (no poster)
+          playsInline
+          onLoadedData={(e) => e.currentTarget.classList.remove("opacity-0")}
+          aria-label={alt}
+        >
+          <source src={src} type="video/mp4" />
+          {alt}
+        </video>
+      </div>
     </figure>
   );
 }
@@ -67,20 +117,20 @@ export default function CommunityPage() {
   const heroRef = useRef(null);
   const heroIn = useCenterReveal(heroRef);
 
-  /* ---- swap these with your actual /public paths ---- */
+  /* Hero uses your s1 & s2 in /public/video */
   const heroVideos = {
-    leftTall:  { src: "/videos/community-01.mp4", poster: "/images/community-01.jpg" },
-    rightTall: { src: "/videos/community-02.mp4", poster: "/images/community-02.jpg" },
+    leftTall: { src: "/video/s1.mp4" },
+    rightTall: { src: "/video/s2.mp4" },
   };
 
   /* ===== EXACT CARD COUNT: 2 hero + 15 grid = 17 total ===== */
   const TOTAL_GRID_CARDS = 15;
 
-  // Build grid list (15 items)
-  const allGrid = Array.from({ length: TOTAL_GRID_CARDS }).map((_, i) => ({
-    src: `/videos/community-${String(i + 6).padStart(2, "0")}.mp4`,
-    poster: `/images/community-${((i % 6) + 1).toString().padStart(2, "0")}.jpg`,
-  }));
+  // Grid videos use /video/s3.mp4 ... /video/s17.mp4 (no posters)
+  const allGrid = Array.from({ length: TOTAL_GRID_CARDS }).map((_, i) => {
+    const n = i + 3; // 3..17
+    return { src: `/video/s${n}.mp4` };
+  });
 
   // Split into 4 columns and vertically stagger for irregular feel
   const colCountLg = 4;
@@ -92,16 +142,11 @@ export default function CommunityPage() {
     <main className="bg-black text-white">
       <Header />
 
-      {/* ===================== HERO (Full screen, NO small wide row) ===================== */}
+      {/* HERO */}
       <section className="relative isolate min-h-[100svh] flex items-center">
         <div className="mx-auto w-full max-w-[1920px] px-4 md:px-8">
-          {/* small accent */}
-          <div className="flex justify-center pb-6">
-            <span className="inline-block h-[3px] w-12 rounded-full" style={{ background: ACCENT }} />
-          </div>
-
           <div className="grid grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-center">
-            {/* Tall portrait left — BIGGER */}
+            {/* Tall left */}
             <div className="hidden md:block col-span-12 md:col-span-3">
               <VideoTile {...heroVideos.leftTall} heightClass="h-[78vh] lg:h-[86vh]" />
             </div>
@@ -109,15 +154,17 @@ export default function CommunityPage() {
             {/* Title */}
             <div ref={heroRef} className="col-span-12 md:col-span-6 text-center">
               <h1 className={`reveal-hero reveal-title ${heroIn ? "is-inview" : ""}`}>
-                <span className="reveal-line">TASTY</span>
-                <span className="reveal-line delay-2" style={{ color: ACCENT }}>TALKS</span>
+                <span className="reveal-line">OUR</span>
+                <span className="reveal-line delay-2" style={{ color: ACCENT }}>
+                  COMMUNITY
+                </span>
               </h1>
               <p className="mt-4 max-w-xl mx-auto text-white/80">
-                Real people, real takes. Hover a tile to play the clip.
+                EVERYTHING REAL. HOVER A TILE TO PLAY THE REEL.
               </p>
             </div>
 
-            {/* Tall portrait right — BIGGER */}
+            {/* Tall right */}
             <div className="hidden md:block col-span-12 md:col-span-3">
               <VideoTile {...heroVideos.rightTall} heightClass="h-[78vh] lg:h-[86vh]" />
             </div>
@@ -125,7 +172,7 @@ export default function CommunityPage() {
         </div>
       </section>
 
-      {/* ===================== IRREGULAR GRID (cards made BIGGER) ===================== */}
+      {/* IRREGULAR GRID */}
       <section className="py-10 md:py-14">
         <div className="mx-auto w-full max-w-[1920px] px-4 md:px-8">
           {/* Desktop: 4 columns with different top margins */}
@@ -134,7 +181,6 @@ export default function CommunityPage() {
               <div key={cIdx} className={colOffsets[cIdx]}>
                 {col.map((v, i) => (
                   <div key={i} className="mb-8">
-                    {/* BIGGER grid card height */}
                     <VideoTile {...v} heightClass="h-[60vh]" />
                   </div>
                 ))}
@@ -142,10 +188,10 @@ export default function CommunityPage() {
             ))}
           </div>
 
-          {/* Mobile / tablet: 2 columns, bigger cards too */}
-          <div className="grid grid-cols-2 gap-5 lg:hidden">
+          {/* Mobile / tablet: SINGLE CARD PER ROW */}
+          <div className="grid grid-cols-1 gap-5 lg:hidden">
             {allGrid.map((v, i) => (
-              <div key={i} className={i % 2 === 0 ? "mt-0" : "mt-6"}>
+              <div key={i} className="mt-0">
                 <VideoTile {...v} heightClass="h-[48vh]" />
               </div>
             ))}

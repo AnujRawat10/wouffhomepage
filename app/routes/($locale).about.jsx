@@ -67,7 +67,7 @@ export default function AboutPage() {
         <div className="absolute inset-0 -z-30 bg-black" />
         <div
           className="absolute inset-0 -z-20 bg-center bg-cover"
-          style={{ backgroundImage: "url(/images/about-hero.jpg)" }} // safe if file missing
+          style={{ backgroundImage: "url(/images/about.jpg)" }} // safe if file missing
           aria-hidden
         />
         <div className="absolute inset-0 -z-10 bg-black/45" aria-hidden />

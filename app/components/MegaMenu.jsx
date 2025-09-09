@@ -243,6 +243,7 @@
 
 "use client";
 import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router"; // stay consistent with your app
 import { gsap } from "gsap";
 
 const MegaMenu = ({ isOpen, onClose }) => {
@@ -252,13 +253,44 @@ const MegaMenu = ({ isOpen, onClose }) => {
   const imageRef = useRef(null);
   const [hoveredItem, setHoveredItem] = useState(null);
 
+  // Add "to" for each item -> your routes
   const menuItems = [
-    { name: "SHOP", image: "https://cdn.shopify.com/s/files/1/0936/1388/3707/files/DSC04905_copy_28a8abab-a0e2-4c95-828f-40113beba791.jpg?v=1754978988" },
-    { name: "FIND IN STORES", image: "https://cdn.shopify.com/s/files/1/0936/1388/3707/files/DSC04853_copy_d4ad5663-4320-4925-8d9c-169f2ce05ab0.jpg?v=1754978988" },
-    { name: "ABOUT US", image: "https://cdn.shopify.com/s/files/1/0936/1388/3707/files/DSC04898_copy_9169fcbd-4441-4f42-90c7-d774b87b2128.jpg?v=1754572627" },
-    { name: "TASTY TALKS", image: "https://cdn.shopify.com/s/files/1/0936/1388/3707/files/DSC00943_copy_83be433a-7975-40ec-bf05-de41b2e7a085.jpg?v=1754572119" },
-    { name: "PROGRAMS", image: "https://cdn.shopify.com/s/files/1/0936/1388/3707/files/DSC04687_copy_1f0b4ebd-b317-40e6-bb93-e505f2ab8ab2.jpg?v=1754571872" },
-    { name: "CONTACTS", image: "https://cdn.shopify.com/s/files/1/0936/1388/3707/files/DSC02595_copy.jpg?v=1754978989" },
+    {
+      name: "SHOP",
+      to: "/collections/all", // your collections list route
+      image:
+        "https://cdn.shopify.com/s/files/1/0936/1388/3707/files/DSC04905_copy_28a8abab-a0e2-4c95-828f-40113beba791.jpg?v=1754978988",
+    },
+    {
+      name: "FIND IN STORES",
+      to: "/stores", // your ($locale).stores.jsx page
+      image:
+        "https://cdn.shopify.com/s/files/1/0936/1388/3707/files/DSC04853_copy_d4ad5663-4320-4925-8d9c-169f2ce05ab0.jpg?v=1754978988",
+    },
+    {
+      name: "ABOUT US",
+      to: "/about", // your ($locale).about.jsx
+      image:
+        "https://cdn.shopify.com/s/files/1/0936/1388/3707/files/DSC04898_copy_9169fcbd-4441-4f42-90c7-d774b87b2128.jpg?v=1754572627",
+    },
+    {
+      name: "TASTY TALKS",
+      to: "/community", // your ($locale).community.jsx
+      image:
+        "https://cdn.shopify.com/s/files/1/0936/1388/3707/files/DSC00943_copy_83be433a-7975-40ec-bf05-de41b2e7a085.jpg?v=1754572119",
+    },
+    {
+      name: "PROGRAMS",
+      to: "/pages/programs", // if you have a CMS page route; adjust if needed
+      image:
+        "https://cdn.shopify.com/s/files/1/0936/1388/3707/files/DSC04687_copy_1f0b4ebd-b317-40e6-bb93-e505f2ab8ab2.jpg?v=1754571872",
+    },
+    {
+      name: "CONTACTS",
+      to: "/contact", // your ($locale).contact.jsx
+      image:
+        "https://cdn.shopify.com/s/files/1/0936/1388/3707/files/DSC02595_copy.jpg?v=1754978989",
+    },
   ];
 
   useEffect(() => {
@@ -273,7 +305,7 @@ const MegaMenu = ({ isOpen, onClose }) => {
           menuItemsRef.current,
           { opacity: 0, y: 30 },
           { opacity: 1, y: 0, duration: 0.7, stagger: 0.12, ease: "power2.out" },
-          "-=0.5"
+          "-=0.5",
         );
 
       setHoveredItem(0);
@@ -282,7 +314,11 @@ const MegaMenu = ({ isOpen, onClose }) => {
         onComplete: () => gsap.set(overlayRef.current, { display: "none" }),
       });
       tl.to(menuItemsRef.current, {
-        opacity: 0, y: -30, duration: 0.4, stagger: 0.05, ease: "power2.in",
+        opacity: 0,
+        y: -30,
+        duration: 0.4,
+        stagger: 0.05,
+        ease: "power2.in",
       })
         .to(menuRef.current, { height: "0vh", duration: 0.8, ease: "power3.in" }, "-=0.2")
         .to(overlayRef.current, { opacity: 0, duration: 0.3, ease: "power2.in" }, "-=0.6");
@@ -295,11 +331,15 @@ const MegaMenu = ({ isOpen, onClose }) => {
     menuItemsRef.current.forEach((item, i) => {
       if (i !== index && item) gsap.to(item, { opacity: 0.4, duration: 0.6, ease: "power2.out" });
     });
-    if (menuItemsRef.current[index]) gsap.to(menuItemsRef.current[index], { opacity: 1, duration: 0.6, ease: "power2.out" });
+    if (menuItemsRef.current[index]) {
+      gsap.to(menuItemsRef.current[index], { opacity: 1, duration: 0.6, ease: "power2.out" });
+    }
 
     if (imageRef.current) {
       gsap.to(imageRef.current, {
-        opacity: 0, duration: 0.4, ease: "power2.out",
+        opacity: 0,
+        duration: 0.4,
+        ease: "power2.out",
         onComplete: () => gsap.to(imageRef.current, { opacity: 1, duration: 0.6, ease: "power2.out" }),
       });
     }
@@ -330,24 +370,33 @@ const MegaMenu = ({ isOpen, onClose }) => {
         {/* Left: Items */}
         <div className="w-1/2 flex flex-col justify-center items-center space-y-8 leading-7">
           {menuItems.map((item, index) => (
-            <div
+            <Link
               key={item.name}
+              to={item.to}
+              onClick={onClose} // close menu on navigation
               ref={(el) => (menuItemsRef.current[index] = el)}
-              className="cursor-pointer group text-center"
+              className="cursor-pointer group text-center outline-none"
               onMouseEnter={() => handleItemHover(index)}
               onMouseLeave={handleItemLeave}
+              onFocus={() => handleItemHover(index)}
             >
               <h2 className="menu-items text-5xl md:text-[9.5vh] leading-[1.2] text-white transition-colors duration-300 hover:text-[#27aae1]">
                 {item.name}
               </h2>
-            </div>
+            </Link>
           ))}
 
           {/* Socials */}
           <div className="flex mt-18 w-full max-w-md justify-between items-center">
-            <a href="#" className="text-white/80 hover:text-[#27aae1] transition-colors text-lg font-medium">YouTube</a>
-            <a href="#" className="text-white/80 hover:text-[#27aae1] transition-colors text-lg font-medium">Instagram</a>
-            <a href="#" className="text-white/80 hover:text-[#27aae1] transition-colors text-lg font-medium">TikTok</a>
+            <a href="#" className="text-white/80 hover:text-[#27aae1] transition-colors text-lg font-medium">
+              YouTube
+            </a>
+            <a href="#" className="text-white/80 hover:text-[#27aae1] transition-colors text-lg font-medium">
+              Instagram
+            </a>
+            <a href="#" className="text-white/80 hover:text-[#27aae1] transition-colors text-lg font-medium">
+              TikTok
+            </a>
           </div>
         </div>
 
