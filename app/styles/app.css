@@ -606,7 +606,7 @@ figure.animated-hero-video {
 }
 
 /* Corners + columns sizing */
-.animated-hero-corner { aspect-ratio: 1 / 1; width: 100%; height: 100%; background-color: #27aae1 }
+.animated-hero-corner { aspect-ratio: 1 / 1; width: 100%; height: 100%; background-color: #696969}
 .animated-hero-column__top { aspect-ratio: 4 / 3; }
 .animated-hero-column__bottom { aspect-ratio: 1 / 1; }
 
@@ -649,11 +649,11 @@ figure.animated-hero-video {
 /* Column blocks fallback colors (still show even if you haven't set images yet) */
 .animated-hero-column:nth-child(odd) {
   height: 60%;
-  background-color: #27aae1;
+  background-color: #696969;
 }
 .animated-hero-column:nth-child(even) {
   height: 40%;
-  background-color: #27aae1;
+  background-color: #696969;
 }
 .animated-hero-column > img {
   object-fit: cover;

@@ -96,7 +96,7 @@ export function Footer({footer: footerPromise, header, publicStoreDomain}) {
                           text-white
                           pb-3 md:pb-4
                           border-b border-white/30
-                          focus:border-[#27aae1]
+                          focus:border-[#696969]
                           transition
                         "
                       />
@@ -109,7 +109,7 @@ export function Footer({footer: footerPromise, header, publicStoreDomain}) {
                           inline-flex items-center justify-center
                           rounded-full p-1
                           hover:scale-105 active:scale-95 transition
-                          text-white hover:text-[#27aae1]
+                          text-white hover:text-[#696969]
                         "
                       >
                         <ArrowRightIcon className="h-6 w-6 md:h-7 md:w-7" />
@@ -256,8 +256,8 @@ function SocialButton({children, href = '#', ariaLabel}) {
         group inline-flex items-center justify-center
         rounded-full border border-white/40
         h-16 w-16 md:h-20 md:w-20
-        transition hover:border-[#27aae1]
-        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#27aae1]/60
+        transition hover:border-[#696969]
+        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#696969]/60
       "
     >
       <span className="text-white opacity-90 group-hover:opacity-100">

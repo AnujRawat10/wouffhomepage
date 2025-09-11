@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 export const meta = () => [{ title: "About" }];
 
-const ACCENT = "#27aae1";
+const ACCENT = "#696969";
 
 /** Observe when an element crosses the viewport center band */
 function useCenterReveal(ref, { once = true, rootMargin = "-40% 0px -40% 0px", threshold = 0.01 } = {}) {

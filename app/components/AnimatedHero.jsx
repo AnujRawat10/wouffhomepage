@@ -14,16 +14,16 @@ export default function AnimatedHeroHeadingIsolated({
   cornerRightSrc = "/flavors/",
 
   heading = "RIGHT AROUND THE CORNER",
-  headingColor = "#FFFFFF",
+  headingColor = "#000000",       // <- black text
   headingSize = "clamp(36px, 8vw, 128px)",
   headingWeight = 900,
   headingTracking = "-0.02em",
-  headingShadow = "0 6px 24px rgba(0,0,0,0.35)",
+  headingShadow = "0 6px 24px rgba(0,0,0,0.15)",
 
   copy = `Lorem ipsum dolor sit amet, consectetur adipiscing elit. 
           Quisque hendrerit pretium nunc, elementum gravida mi tempus id. 
           Donec eu quam in lorem elementum aliquet quis ac nulla.`,
-  copyColor = "#FFFFFF",
+  copyColor = "#000000",           // <- black text
   copyMaxWidth = 760,
 
   SQUARES_UP_DURATION = 1.2,
@@ -50,7 +50,6 @@ export default function AnimatedHeroHeadingIsolated({
       const triggerEl = containerRef.current;
       if (!triggerEl) return;
 
-      // refresh ST on image load
       const imgs = triggerEl.querySelectorAll("img");
       const refresh = () => ScrollTrigger.refresh();
       imgs.forEach((img) => {
@@ -60,7 +59,6 @@ export default function AnimatedHeroHeadingIsolated({
         }
       });
 
-      // squares up + side
       const tlSquares = gsap.timeline({
         defaults: {ease: "none"},
         scrollTrigger: {
@@ -88,7 +86,6 @@ export default function AnimatedHeroHeadingIsolated({
       if (colR) tlSquares.to(colR, { right: "-30%", duration: SQUARES_ANIM_DURATION }, SQUARES_UP_DURATION);
       if (cr)   tlSquares.to(cr,   { right: "-60%", duration: SQUARES_ANIM_DURATION }, SQUARES_UP_DURATION);
 
-      // pin heading (stays centered)
       if (titleWrapRef.current) {
         ScrollTrigger.create({
           id: "hero-title-pin",
@@ -102,7 +99,6 @@ export default function AnimatedHeroHeadingIsolated({
         });
       }
 
-      // reveal copy during pin
       const copyStart = Math.round(TITLE_PIN_SCROLL * COPY_FADE_START_RATIO);
       if (copyRef.current) {
         gsap.fromTo(
@@ -135,9 +131,15 @@ export default function AnimatedHeroHeadingIsolated({
     showMarkers,
   ]);
 
+  // Dark grey for the block pieces
+  const blockBg = " #696969";
+
   return (
-    <section className="animated-hero-wrapper mt-32" ref={wrapperRef}>
-      {/* IMPORTANT: override the global top offset for this instance */}
+    <section
+      className="animated-hero-wrapper mt-32"
+      ref={wrapperRef}
+      style={{ background: "#ffffff", color: "#000000" }}  // <- white bg, black text
+    >
       <div
         ref={containerRef}
         className="animated-hero-container"
@@ -145,49 +147,59 @@ export default function AnimatedHeroHeadingIsolated({
       >
         {/* Left corner */}
         <div ref={cornerLeftRef} className="animated-hero-corner-left">
-          <div className="animated-hero-corner">
+          <div className="animated-hero-corner" style={{ background: blockBg }}>
             {cornerLeftSrc && (
-              <img src={cornerLeftSrc} alt="" draggable={false}
-                   style={{width:"100%",height:"100%",objectFit:"cover"}} />
+              <img
+                src={cornerLeftSrc}
+                alt=""
+                draggable={false}
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+              />
             )}
           </div>
         </div>
 
         {/* Left column */}
         <div ref={columnLeftRef} className="animated-hero-column-left">
-          <div className="animated-hero-column animated-hero-column__top">
+          <div
+            className="animated-hero-column animated-hero-column__top"
+            style={{ background: blockBg }}
+          >
             {leftTopSrc && <img src={leftTopSrc} alt="" draggable={false} />}
           </div>
-          <div className="animated-hero-column animated-hero-column__bottom">
+          <div
+            className="animated-hero-column animated-hero-column__bottom"
+            style={{ background: blockBg }}
+          >
             {leftBottomSrc && <img src={leftBottomSrc} alt="" draggable={false} />}
           </div>
         </div>
 
         {/* Center overlay (pinned) */}
-        <figure className="animated-hero-video" style={{display:"flex", position:"relative"}}>
+        <figure className="animated-hero-video" style={{ display: "flex", position: "relative" }}>
           <div
             ref={titleWrapRef}
             style={{
-              position:"absolute",
-              inset:0,
-              display:"grid",
-              placeItems:"center",
-              pointerEvents:"none",
+              position: "absolute",
+              inset: 0,
+              display: "grid",
+              placeItems: "center",
+              pointerEvents: "none",
               zIndex: 3,
             }}
           >
             <div
               style={{
-                maxWidth:"min(92vw, 1200px)",
-                paddingInline:"4vw",
-                textAlign:"center",
+                maxWidth: "min(92vw, 1200px)",
+                paddingInline: "4vw",
+                textAlign: "center",
               }}
             >
               <h2
                 ref={titleRef}
                 style={{
-                  margin:0,
-                  color: headingColor,
+                  margin: 0,
+                  color: headingColor,     // <- black via default
                   fontSize: headingSize,
                   fontWeight: headingWeight,
                   letterSpacing: headingTracking,
@@ -208,7 +220,7 @@ export default function AnimatedHeroHeadingIsolated({
                   marginTop: "8vh",
                   marginInline: "auto",
                   maxWidth: `min(${copyMaxWidth}px, 90vw)`,
-                  color: copyColor,
+                  color: copyColor,        // <- black via default
                   fontSize: "clamp(16px, 2.2vw, 20px)",
                   lineHeight: 1.6,
                   opacity: 0,
@@ -223,20 +235,30 @@ export default function AnimatedHeroHeadingIsolated({
 
         {/* Right column */}
         <div ref={columnRightRef} className="animated-hero-column-right">
-          <div className="animated-hero-column animated-hero-column__top">
+          <div
+            className="animated-hero-column animated-hero-column__top"
+            style={{ background: blockBg }}
+          >
             {rightTopSrc && <img src={rightTopSrc} alt="" draggable={false} />}
           </div>
-          <div className="animated-hero-column animated-hero-column__bottom">
+          <div
+            className="animated-hero-column animated-hero-column__bottom"
+            style={{ background: blockBg }}
+          >
             {rightBottomSrc && <img src={rightBottomSrc} alt="" draggable={false} />}
           </div>
         </div>
 
         {/* Right corner */}
         <div ref={cornerRightRef} className="animated-hero-corner-right">
-          <div className="animated-hero-corner">
+          <div className="animated-hero-corner" style={{ background: blockBg }}>
             {cornerRightSrc && (
-              <img src={cornerRightSrc} alt="" draggable={false}
-                   style={{width:"100%",height:"100%",objectFit:"cover"}} />
+              <img
+                src={cornerRightSrc}
+                alt=""
+                draggable={false}
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+              />
             )}
           </div>
         </div>

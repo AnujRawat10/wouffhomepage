@@ -137,8 +137,8 @@ const Hero = () => {
 
         <button
           className="
-            menu-text bg-[#27aae1] text-white px-12 py-4 rounded-full
-            hover:bg-[#27aae1]/90 transition-all duration-300 text-lg tracking-wider
+            menu-text bg-[#696969] text-white px-12 py-4 rounded-full
+            hover:bg-[#696969]/90 transition-all duration-300 text-lg tracking-wider
             transform hover:scale-105 font-black shadow-xl
           "
         >

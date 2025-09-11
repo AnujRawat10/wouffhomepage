@@ -8,7 +8,7 @@ gsap.registerPlugin(Observer);
 export default function RightAroundCorner({
   // COLOR SCHEME (updated defaults)
   bg = "#000000",                 // black background
-  ribbon = "#27aae1",             // blue ribbon
+  ribbon = "#696969",             // blue ribbon
   textLight = "#ffffff",          // white text
 
   eyebrow = "Buy our PRODUCTS at your local store or get them delivered (to your door).",
@@ -319,7 +319,7 @@ export default function RightAroundCorner({
           <a
             href={ctaHref}
             className="inline-flex items-center justify-center rounded-full px-7 md:px-8 py-3 md:py-3.5 text-[13px] md:text-sm font-semibold tracking-wide shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 hover:brightness-110 transition"
-            style={{backgroundColor: "#27aae1", color: "#ffffff"}}  // blue button, white text
+            style={{backgroundColor: "#696969", color: "#ffffff"}}  // blue button, white text
           >
             {ctaLabel}
           </a>

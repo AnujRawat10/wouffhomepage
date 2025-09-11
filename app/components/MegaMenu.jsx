@@ -380,7 +380,7 @@ const MegaMenu = ({ isOpen, onClose }) => {
               onMouseLeave={handleItemLeave}
               onFocus={() => handleItemHover(index)}
             >
-              <h2 className="menu-items text-5xl md:text-[9.5vh] leading-[1.2] text-white transition-colors duration-300 hover:text-[#27aae1]">
+              <h2 className="menu-items text-5xl md:text-[9.5vh] leading-[1.2] text-white transition-colors duration-300 hover:text-[#696969]">
                 {item.name}
               </h2>
             </Link>
@@ -388,13 +388,13 @@ const MegaMenu = ({ isOpen, onClose }) => {
 
           {/* Socials */}
           <div className="flex mt-18 w-full max-w-md justify-between items-center">
-            <a href="#" className="text-white/80 hover:text-[#27aae1] transition-colors text-lg font-medium">
+            <a href="#" className="text-white/80 hover:text-[#696969] transition-colors text-lg font-medium">
               YouTube
             </a>
-            <a href="#" className="text-white/80 hover:text-[#27aae1] transition-colors text-lg font-medium">
+            <a href="#" className="text-white/80 hover:text-[#696969] transition-colors text-lg font-medium">
               Instagram
             </a>
-            <a href="#" className="text-white/80 hover:text-[#27aae1] transition-colors text-lg font-medium">
+            <a href="#" className="text-white/80 hover:text-[#696969] transition-colors text-lg font-medium">
               TikTok
             </a>
           </div>

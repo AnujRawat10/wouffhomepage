@@ -10,7 +10,7 @@ import RightAroundCorner from '~/components/RightAroundCorner';
 import Hero from '~/components/Hero';
 import VideoScrollScrubber from "~/components/VideoScrollScrubber";
 import AnimatedHero from "~/components/AnimatedHero";
-
+import LoadingOverlay from "~/components/LoadingOverlay";
 /**
  * @type {MetaFunction}
  */
@@ -72,6 +72,8 @@ export default function Homepage() {
   const data = useLoaderData();
   return (
     <div className="home">
+      <LoadingOverlay bg="black" fadeMs={600} minDisplayMs={5000} logoSize={300} />
+      
       <Header/>
       <Hero/>
       {/* <FeaturedCollection collection={data.featuredCollection} /> */}

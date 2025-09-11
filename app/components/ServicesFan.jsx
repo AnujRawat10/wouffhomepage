@@ -101,7 +101,7 @@ export default function VideoFanSection({
     { left: "73%", rotate: 9,   y: 20, z: 10 },
     { left: "88%", rotate: 2,   y: 10, z: 5  },
   ],
-  header = { text: "Pet Stories", accent: "#27aae1" },
+  header = { text: "Pet Stories", accent: "#696969" },
 }) {
   const wrapRef = useRef(null)
   const inView = useInView(wrapRef, { rootMargin: "0px 0px -20% 0px", threshold: 0.15 })
@@ -135,7 +135,7 @@ export default function VideoFanSection({
         <div className="mb-8 md:mb-12">
           <h2 className="text-[32px] md:text-[44px] lg:text-[56px] font-extrabold tracking-tight text-[white] text-pretty">
             {header.text}{" "}
-            <span className="inline-block rounded-md px-2 py-1 text-white" style={{ backgroundColor: header.accent }}>
+            <span className="inline-block rounded-md px-2 py-1 text-white" style={{ backgroundColor:  "#696969" }}>
               Reactions
             </span>
           </h2>
@@ -183,7 +183,7 @@ export default function VideoFanSection({
           <div className="absolute -bottom-6 left-1/2 -translate-x-1/2">
             <Link
               to={exploreHref}
-              className="inline-flex items-center gap-2 rounded-full bg-[#27aae1] px-6 py-3 text-white font-semibold shadow-lg hover:bg-[#27aae1]/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+              className="inline-flex items-center gap-2 rounded-full bg-[#696969] px-6 py-3 text-white font-semibold shadow-lg hover:bg-[#696969]/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
             >
               Explore All <span aria-hidden>↗</span>
             </Link>

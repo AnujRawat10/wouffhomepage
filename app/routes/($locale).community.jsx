@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 export const meta = () => [{ title: "Community" }];
 
-const ACCENT = "#27aae1";
+const ACCENT = "#696969";
 
 /* Reveal the title only when it hits the middle band of the viewport */
 function useCenterReveal(
@@ -156,7 +156,7 @@ export default function CommunityPage() {
               <h1 className={`reveal-hero reveal-title ${heroIn ? "is-inview" : ""}`}>
                 <span className="reveal-line">OUR</span>
                 <span className="reveal-line delay-2" style={{ color: ACCENT }}>
-                  COMMUNITY
+                  PEOPLE
                 </span>
               </h1>
               <p className="mt-4 max-w-xl mx-auto text-white/80">

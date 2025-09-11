@@ -13,11 +13,11 @@ export async function action({request}) {
 /* ------------------------- FAQ data & helpers ------------------------- */
 /** Your color scheme */
 const FAQ_COLORS = {
-  bg: "#000000",                 // section background
+  bg: "#ffffff",                 // section background
   card: "rgba(255,255,255,0.06)",// tile background
   cardHover: "rgba(255,255,255,0.09)",
-  text: "#ffffff",               // base text
-  accent: "#27aae1",             // brand accent
+  text: "#000000",               // base text
+  accent: "#696969",             // brand accent
   line: "rgba(255,255,255,0.18)" // subtle borders
 };
 
@@ -113,7 +113,7 @@ export default function ContactPage() {
                 Prefer email?{" "}
                 <a
                   href="mailto:hello@yourbrand.com"
-                  className="underline decoration-[#27aae1] underline-offset-4"
+                  className="underline decoration-[#696969] underline-offset-4"
                 >
                   hello@yourbrand.com
                 </a>
@@ -156,13 +156,13 @@ export default function ContactPage() {
                       name="name" type="text" required placeholder="Full name"
                       className="w-full rounded-[24px] bg-white/[.10] border border-white/20
                                px-4 py-3 text-white placeholder-white/60
-                               outline-none focus:ring-2 focus:ring-[#27aae1]"
+                               outline-none focus:ring-2 focus:ring-[#696969]"
                     />
                     <input
                       name="email" type="email" required placeholder="Email address"
                       className="w-full rounded-[24px] bg-white/[.10] border border-white/20
                                px-4 py-3 text-white placeholder-white/60
-                               outline-none focus:ring-2 focus:ring-[#27aae1]"
+                               outline-none focus:ring-2 focus:ring-[#696969]"
                     />
                   </div>
 
@@ -172,13 +172,13 @@ export default function ContactPage() {
                       name="subject" type="text" placeholder="Subject"
                       className="w-full rounded-[24px] bg-white/[.10] border border-white/20
                                px-4 py-3 text-white placeholder-white/60
-                               outline-none focus:ring-2 focus:ring-[#27aae1]"
+                               outline-none focus:ring-2 focus:ring-[#696969]"
                     />
                     <input
                       name="order" type="text" placeholder="Order number (optional)"
                       className="w-full rounded-[24px] bg-white/[.10] border border-white/20
                                px-4 py-3 text-white placeholder-white/60
-                               outline-none focus:ring-2 focus:ring-[#27aae1]"
+                               outline-none focus:ring-2 focus:ring-[#696969]"
                     />
                   </div>
 
@@ -188,7 +188,7 @@ export default function ContactPage() {
                       name="message" rows={6} required placeholder="Message"
                       className="w-full rounded-[28px] bg-white/[.10] border border-white/20
                                px-4 py-4 text-white placeholder-white/60
-                               outline-none focus:ring-2 focus:ring-[#27aae1] resize-y"
+                               outline-none focus:ring-2 focus:ring-[#696969] resize-y"
                     />
                   </div>
 
@@ -200,7 +200,7 @@ export default function ContactPage() {
                       className="
                       inline-flex items-center justify-center w-full sm:w-auto
                       rounded-full px-8 py-3.5 font-semibold text-black
-                      bg-[#27aae1]/90 hover:bg-[#27aae1]
+                      bg-[#696969]/90 hover:bg-[#696969]
                       shadow-[0_12px_36px_rgba(39,170,225,.35)]
                       ring-1 ring-white/20 backdrop-blur-md transition
                       disabled:opacity-60 disabled:cursor-not-allowed
@@ -212,7 +212,7 @@ export default function ContactPage() {
 
                   <p className="mt-3 text-xs text-white/60">
                     By submitting, you agree to our{" "}
-                    <a href="/privacy" className="underline decoration-[#27aae1]">Privacy Policy</a>.
+                    <a href="/privacy" className="underline decoration-[#696969]">Privacy Policy</a>.
                   </p>
                 </Form>
               </div>

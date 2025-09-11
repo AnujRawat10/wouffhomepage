@@ -40,7 +40,7 @@ export default function Collections() {
         <div className="mx-auto  px-4 md:px-8">
           <h1 className="text-[clamp(36px,8vw,120px)] font-extrabold leading-[0.95] tracking-tight uppercase">
             Go Explore Our{' '}
-            <span className="text-[#27aae1]">Collections</span>
+            <span className="text-[#696969]">Collections</span>
           </h1>
           <p className="mt-4 max-w-2xl text-white/70">
             Browse all our bold and delicious collections—discover your new
@@ -85,8 +85,8 @@ function CollectionCard({collection, index}) {
         group relative overflow-hidden
         rounded-3xl border border-white/10 bg-neutral-900/40
         transition
-        hover:border-[#27aae1] hover:shadow-[0_10px_40px_rgba(39,170,225,0.25)]
-        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#27aae1]/70
+        hover:border-[#696969] hover:shadow-[0_10px_40px_rgba(39,170,225,0.25)]
+        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#696969]/70
       "
     >
       {/* media */}
@@ -113,7 +113,7 @@ function CollectionCard({collection, index}) {
             pointer-events-none absolute inset-0
             bg-gradient-to-t from-black/60 via-black/10 to-black/0
             transition-colors
-            group-hover:from-[#27aae1]/25
+            group-hover:from-[#696969]/25
           "
         />
       </div>
@@ -123,7 +123,7 @@ function CollectionCard({collection, index}) {
         <h5 className="text-xl md:text-2xl font-extrabold tracking-tight">
           {collection.title}
         </h5>
-        <div className="mt-2 inline-flex items-center gap-2 text-sm text-white/70 transition-colors group-hover:text-[#27aae1]">
+        <div className="mt-2 inline-flex items-center gap-2 text-sm text-white/70 transition-colors group-hover:text-[#696969]">
           Shop now
           <svg
             aria-hidden="true"

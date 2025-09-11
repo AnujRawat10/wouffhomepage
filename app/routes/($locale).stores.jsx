@@ -14,7 +14,7 @@ import {
 
 export const meta = () => [{ title: "Find in Stores" }];
 
-const ACCENT = "#27aae1";
+const ACCENT = "#696969";
 
 /* -------------------- Retail pill -------------------- */
 function RetailPill({ name, logo, href = "#", newTab = true, Icon = Store }) {

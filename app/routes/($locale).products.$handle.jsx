@@ -58,7 +58,7 @@ function loadDeferredData() {
 
 /* ---------------- UI Helpers (pure UI – no Shopify logic changed) --------------- */
 
-const ACCENT = '#27aae1';
+const ACCENT = '#696969';
 
 const FEATURE_CARDS = [
   {big: '60mg', small: 'CAFFEINE'},

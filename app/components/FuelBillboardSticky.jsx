@@ -147,7 +147,7 @@ export default function FuelBillboardSticky({
             aria-hidden="true"
             className="inline-block select-none rounded-md px-[clamp(0.6rem,1.8vw,1rem)] py-[clamp(0.2rem,0.7vw,0.45rem)] text-[clamp(1rem,3.6vw,3rem)] font-extrabold"
             style={{
-              backgroundColor: "#27aae1",
+              backgroundColor: "#696969",
               color: "white",
               boxShadow: "0 5px 0 rgba(0, 0, 0, 0.15)",
               transform: "rotate(-6deg) scale(0.92)",

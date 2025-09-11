@@ -8,29 +8,62 @@ import {ScrollToPlugin} from "gsap/ScrollToPlugin";
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
 export default function FlavorsPanelsGSAP({
-  // your existing data can be passed in; defaults below
   products = [
-    { id: 1, title: "WOUSH", bgColor: "#000000", img: "/flavors/c1.jpg" },
-    { id: 2, title: "DRY BATH", bgColor: "#000000", img: "/flavors/c2.jpg" },
-    { id: 3, title: "KYRO", bgColor: "#000000", img: "/flavors/c3.jpg" },
-    { id: 4, title: "HOLY MOLY", bgColor: "#000000", img: "/flavors/c4.jpg" },
-    { id: 5, title: "ODOUR NEUTRALISER", bgColor: "#000000", img: "/flavors/c5.jpg" },
+    {
+      id: 1,
+      title: "WOUSH",
+      bgColor: "#ffffff",
+      img: "/flavors/c1.jpg",
+      desc:
+        "Our signature gentle shampoo for everyday shine and easy detangling. Low-foam, skin-kind cleanse in two handy sizes, with scents you’ll love—Oatmeal & Vanilla Extract, Ocean, and Mandarin.",
+    },
+    {
+      id: 2,
+      title: "DRY BATH",
+      bgColor: "#ffffff",
+      img: "/flavors/c2.jpg",
+      desc:
+        "Waterless refresh between washes. Lifts surface dirt, softens the coat and leaves a clean finish—no rinse needed. Pick your vibe: The Tanglad, The Dark, The Paradise, The Liliac, or The Lush.",
+    },
+    {
+      id: 3,
+      title: "KYRO",
+      bgColor: "#ffffff",
+      img: "/flavors/c3.jpg",
+      desc:
+        "A refined, everyday freshening spritz—made in dog and cat options. Keeps coats instantly crisp between baths while staying gentle on sensitive noses and fur.",
+    },
+    {
+      id: 4,
+      title: "HOLY MOLY",
+      bgColor: "#ffffff",
+      img: "/flavors/c4.jpg",
+      desc:
+        "Ultra-nourishing leave-in that boosts softness and natural shine. Lightweight, tangle-taming finish with dog and cat formulas tailored for fuss-free grooming.",
+    },
+    {
+      id: 5,
+      title: "ODOUR NEUTRALISER",
+      bgColor: "#ffffff",
+      img: "/flavors/c5.jpg",
+      desc:
+        "Targets odours at the source for instant, lasting freshness. A quick spritz and you’re guest-ready. Available in Fantasy Breeze, Illusion, and Illuminati.",
+    },
   ],
-  headerOffsetPx = 0, // if you have a fixed header, set its height here
+  headerOffsetPx = 0,
 }) {
   const rootRef = useRef(null);
   const panelsSectionRef = useRef(null);
   const panelsContainerRef = useRef(null);
   const tweenRef = useRef(null);
-  const panelElsRef = useRef([]); // array of panel <article> refs
+  const panelElsRef = useRef([]);
 
-  // GSAP horizontal scroller + pin + snap
   useLayoutEffect(() => {
     if (!panelsContainerRef.current) return;
 
     const ctx = gsap.context(() => {
       const panels = panelElsRef.current.filter(Boolean);
-      // horizontal tween
+
       tweenRef.current = gsap.to(panels, {
         xPercent: -100 * (panels.length - 1),
         ease: "none",
@@ -48,9 +81,10 @@ export default function FlavorsPanelsGSAP({
         },
       });
 
-      // refresh on image/font loads
       const imgs = panelsContainerRef.current.querySelectorAll("img");
-      imgs.forEach((img) => img.addEventListener("load", () => ScrollTrigger.refresh(), {once: true}));
+      imgs.forEach((img) =>
+        img.addEventListener("load", () => ScrollTrigger.refresh(), {once: true})
+      );
       if (document?.fonts?.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
       window.addEventListener("resize", () => ScrollTrigger.refresh());
     }, rootRef);
@@ -58,26 +92,20 @@ export default function FlavorsPanelsGSAP({
     return () => ctx.revert();
   }, [products.length, headerOffsetPx]);
 
-  // Anchor click (top nav + in-panel Prev/Next)
   const handleAnchorClick = (e, href) => {
     e.preventDefault();
     const target = document.querySelector(href);
     if (!target) return;
 
-    // if target lives inside the horizontal container, convert its x offset into a vertical scroll y
     if (panelsContainerRef.current?.contains(target) && tweenRef.current) {
       const st = tweenRef.current.scrollTrigger;
       const totalScroll = st.end - st.start;
       const totalMovement = panelsContainerRef.current.scrollWidth - window.innerWidth;
-      const x = target.offsetLeft; // x inside the container
+      const x = target.offsetLeft;
       const y = Math.round(st.start + (x / totalMovement) * totalScroll);
 
-      gsap.to(window, {
-        duration: 1,
-        scrollTo: { y, autoKill: false },
-      });
+      gsap.to(window, { duration: 1, scrollTo: { y, autoKill: false }});
     } else {
-      // normal vertical section (e.g., #intro or #panel-6)
       const y = Math.max(0, target.getBoundingClientRect().top + window.pageYOffset - headerOffsetPx);
       gsap.to(window, { duration: 1, scrollTo: { y, autoKill: false }});
     }
@@ -85,64 +113,16 @@ export default function FlavorsPanelsGSAP({
 
   return (
     <div id="page" className="site" ref={rootRef}>
-      {/* decorative feather (optional) */}
       <div id="feather" className="feather" />
 
-      {/* Fixed anchor nav */}
-      {/* <nav
-        className="fixed-nav"
-        role="navigation"
-        style={{
-          position: "fixed",
-          top: 16,
-          left: "50%",
-          transform: "translateX(-50%)",
-          zIndex: 50,
-          display: "flex",
-          gap: 12,
-          background: "rgba(255,255,255,0.7)",
-          backdropFilter: "blur(8px)",
-          borderRadius: 999,
-          padding: "10px 14px",
-          boxShadow: "0 10px 30px rgba(0,0,0,.08)",
-        }}
-      >
-        <a href="#intro" className="anchor" onClick={(e)=>handleAnchorClick(e, "#intro")}>Home</a>
-        <a href="#panel-1" className="anchor" onClick={(e)=>handleAnchorClick(e, "#panel-1")}>Panel 1</a>
-        <a href="#panel-3" className="anchor" onClick={(e)=>handleAnchorClick(e, "#panel-3")}>Panel 3</a>
-        <a href="#panel-5" className="anchor" onClick={(e)=>handleAnchorClick(e, "#panel-5")}>Panel 5</a>
-        <a href="#panel-6" className="anchor" onClick={(e)=>handleAnchorClick(e, "#panel-6")}>Panel 6</a>
-      </nav> */}
-
       <main id="content" className="site-content" role="main">
-        {/* Intro (normal vertical section) */}
-        {/* <section
-          id="intro"
-          className="description panel"
-          style={{
-            minHeight: "100vh",
-            display: "grid",
-            placeItems: "center",
-            background: "#f6e8dc",
-          }}
-        > */}
-          {/* <div style={{ textAlign: "center" }}>
-            <h1 style={{ marginBottom: 8 }}>Anchor navigation + ScrollTrigger</h1>
-            <div className="scroll-down">
-              Scroll down
-              <div className="arrow" />
-            </div>
-          </div> */}
-        {/* </section> */}
-
-        {/* Horizontal Panels (pinned) */}
         <section id="panels" ref={panelsSectionRef}>
           <div
             id="panels-container"
             ref={panelsContainerRef}
             style={{
               display: "flex",
-              width: `${products.length * 100}%`, // 5 panels => 500%
+              width: `${products.length * 100}%`,
               height: "100vh",
             }}
           >
@@ -184,14 +164,21 @@ export default function FlavorsPanelsGSAP({
                     ) : null}
                   </div>
 
-                  {/* Right: content + Prev/Next */}
-                  <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 16 }}>
+                  {/* Right: title + paragraph (Prev/Next removed) */}
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 12 }}>
                     <h2 className="panel__number" style={{ fontSize: 64, lineHeight: 1, margin: 0 }}>
                       {i + 1}
                     </h2>
                     <h3 style={{ margin: 0 }}>{p.title}</h3>
+                    {p.desc && (
+                      <p style={{ margin: 0, maxWidth: 560, lineHeight: 1.6, color: "#111" }}>
+                        {p.desc}
+                      </p>
+                    )}
 
-                    <div className="panels-navigation" style={{ display: "flex", gap: 16 }}>
+                    {/* If you ever need the old navigation, just uncomment below */}
+                    {/*
+                    <div className="panels-navigation" style={{ display: "flex", gap: 16, marginTop: 12 }}>
                       {i > 0 && (
                         <div className="nav-panel" data-sign="minus">
                           <a
@@ -215,28 +202,13 @@ export default function FlavorsPanelsGSAP({
                         </div>
                       )}
                     </div>
+                    */}
                   </div>
                 </div>
               </article>
             ))}
           </div>
         </section>
-
-        {/* Final vertical section */}
-        {/* <section
-          id="panel-6"
-          className="panel"
-          style={{
-            minHeight: "100vh",
-            display: "grid",
-            placeItems: "center",
-            background: "#fff",
-          }}
-        >
-          <h2 className="panel__number" style={{ fontSize: 64, margin: 0 }}>
-            6
-          </h2>
-        </section> */}
       </main>
     </div>
   );
